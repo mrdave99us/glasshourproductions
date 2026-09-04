@@ -28,3 +28,11 @@
    page shell is ready for whatever he wants.
 3. When the real site is ready: it moves to `/`, the coming-soon page retires, and
    `/staging/` becomes the next version's home.
+
+## Plan update 2026-09-04 (Claude, end of the night shift)
+**Where it stands.** Live at glasshourproductions.com (GitHub Pages, HTTPS enforced) with the plain coming-soon page; /staging/ carries pass one (Paul's lockup, the glass hourglass, VISION / SCOPE / WORKED sections, empty sample galleries, noindex). Paul's brief and logo are in `docs/PAUL-BRIEF-2026-09-03.md`. He signed off for the night.
+
+**Next.**
+1. Pass two when Paul sends design examples; every revision gets a done-note email on the thread (standing rule).
+2. Sample galleries fill from his work through `src/staging/samples.js` (contract-tested).
+3. Keep /staging/ noindex until he says the word; then it becomes the site.
