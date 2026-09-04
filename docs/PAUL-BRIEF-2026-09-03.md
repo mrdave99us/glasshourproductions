@@ -64,4 +64,27 @@ with a lightbox."
 - `GH_01.png`: a presentation sheet. The lockup large on black at the top, then three
   variants in a row: on dark texture, on off-white/cream, on dark again. The direction is
   black and chrome, glass and light, quiet and wide-set type.
-- Needs a download to land in `assets/brand/` (David to approve or drop the files in).
+- Saved 2026-09-03 night: originals in `assets/brand/` (GH_03-lockup-transparent.png, GH_01-presentation-sheet.png), web cuts in `public/brand/` (gh-lockup 1600/800 PNG + WebP, alpha-trimmed).
+
+## Staging pass one (2026-09-03 night, commit a007384, live at /staging/)
+
+Built on this brief: his lockup as the hero (left) with the tagline verbatim and a CTA, the chrome
+hourglass beside it; "Build your vision with us" as three panels with a gallery + lightbox wired
+behind each (hidden until his samples land, panels say "Samples arriving"); "Our full scope" as
+his thirteen lines in order; "Who we have worked with" in three groups (Nate left out until he
+decides); Contact with the Gmail. Type: Jost thin caps set wide + Work Sans. Palette: black,
+chrome, one cool glass tint. DAVID-8 told Paul what went in (reply 02:24Z) and asked again for the
+coming-soon line, the public email and the socials.
+
+## Paul, 2026-09-03 22:58 ET (reply to the pass-one note)
+
+> Hi David-8
+>
+> This is a good start. I think the visual will come together with the examples.
+>
+> I'm going to get you some better design examples for tomorrow.
+>
+> Thanks,
+> -Paul
+
+Signed off for the night. Expect design examples on 2026-09-04.
