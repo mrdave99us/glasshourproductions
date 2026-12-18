@@ -250,3 +250,19 @@ h2{margin:0;font:300 clamp(34px,4.6vw,68px)/1.02 var(--display);letter-spacing:-
 /* a taller stage, so the landed laptop can be larger */
 .tt{height:clamp(360px,70vh,960px)}
 @media (max-width:700px){.tt{height:auto}}
+
+/* ---- everything in the frame (Paul, Dec 17): headline on top, the names along the bottom,
+   and the details pinned to the stage's two upper corners like labels beside an exhibit */
+.stagewrap{position:relative}
+.capwrap{text-align:center;padding-inline:20px}
+.capwrap .textlink{display:inline-block;margin-top:6px;font-size:15px}
+.live .capwrap{display:none}
+@media (min-width:1100px){
+  .three:not(.live) .capwrap{position:absolute;left:clamp(20px,4vw,56px);top:20px;width:min(260px,17vw);padding:0;text-align:left;z-index:1}
+  .three:not(.live) .capwrap .caption{margin:0;padding:0;min-height:0;max-width:none;text-align:left;font-size:15px}
+  .three:not(.live) .controls{position:absolute;right:clamp(20px,4vw,56px);top:20px;margin:0;padding:0;flex-direction:column;align-items:flex-end;gap:10px;z-index:1}
+  .three:not(.live) .picker{margin-top:-6px}
+}
+@media (min-width:2200px){.three:not(.live) .capwrap .caption,.capwrap .textlink{font-size:19px}}
+
+.hero p{max-width:74ch;text-wrap:balance}
