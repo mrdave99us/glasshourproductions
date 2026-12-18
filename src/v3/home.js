@@ -103,7 +103,7 @@ function setLive(on) {
   state.mode = on && site().live ? 'live' : 'reel'
   stage.dataset.mode = state.mode
   $('livebtn').setAttribute('aria-pressed', String(state.mode === 'live'))
-  $('livebtn').textContent = state.mode === 'live' ? (tt ? 'Back to the turntable' : 'Back to screens') : 'Use it live'
+  $('livebtn').textContent = state.mode === 'live' ? (tt ? 'Back to the turntable' : 'Back to screens') : site().live ? 'Use it live' : 'Open it live'
   wrap.classList.toggle('live', state.mode === 'live')
   if (tt) {
     liveFrame?.remove(); liveFrame = null
@@ -136,7 +136,8 @@ function setLive(on) {
   }
   paint()
 }
-$('livebtn').addEventListener('click', () => setLive(state.mode !== 'live'))
+// three of the six refuse to be shown inside another page, so for those the same button opens the site itself
+$('livebtn').addEventListener('click', () => (site().live ? setLive(state.mode !== 'live') : window.open(site().url, '_blank', 'noopener')))
 
 // ---- choosing a site
 let swapTimer = 0
@@ -152,7 +153,6 @@ function showSite(i, instant = false, turned = false) {
     fill('d'); fill('p')
     $('visit').href = site().url
     $('visit').textContent = `Visit ${site().host}`
-    $('livebtn').hidden = !site().live
     $('caption').innerHTML = `<b>${site().kind}</b>${site().line}`
     const cw = $('caption').parentElement; cw.classList.remove('fresh'); void cw.offsetWidth; cw.classList.add('fresh')
     if (!tt) placeInk(i * (Math.PI * 2 / SITES.length))
@@ -187,25 +187,6 @@ const keys = (e) => {
 }
 stage.addEventListener('keydown', keys)
 $('tt').addEventListener('keydown', keys)
-
-// ---- full page view: every screen of both captures, laid flat
-const full = $('full')
-$('fullbtn').addEventListener('click', () => {
-  $('fulltitle').textContent = site().name
-  for (const key of ['d', 'p']) {
-    $('full-' + key).replaceChildren(...framePaths(site().slug, key, total(key)).map((src, i) => {
-      const im = new Image()
-      im.alt = i === 0 ? `${site().name}, the whole ${key === 'd' ? 'desktop' : 'mobile'} page` : ''
-      im.width = VIEW[key].w; im.height = VIEW[key].h
-      im.loading = i < 2 ? 'eager' : 'lazy'
-      im.src = src
-      return im
-    }))
-  }
-  full.showModal()
-  full.scrollTop = 0
-})
-$('fullclose').addEventListener('click', () => full.close())
 
 // ---- the pinball table loads only when asked for
 $('playbtn').addEventListener('click', () => {

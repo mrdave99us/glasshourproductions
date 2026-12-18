@@ -284,3 +284,8 @@ h2{margin:0;font:300 clamp(34px,4.6vw,68px)/1.02 var(--display);letter-spacing:-
 #prev:not(:disabled):hover svg{transform:translateY(-2px)}
 .round svg{transition:transform .25s var(--ease)}
 @media (prefers-reduced-motion:reduce){.capwrap.fresh .caption,.capwrap.fresh .textlink{animation:none}}
+
+/* Use it live is the one action now (Paul, Dec 17: the full page view is dropped) */
+.ghost.live{background:var(--ink);border-color:var(--ink);color:#fff;padding:0 22px}
+.ghost.live:hover{background:#2a2c31}
+.ghost.live[aria-pressed=true]{background:#fff;color:var(--ink)}
