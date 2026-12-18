@@ -89,8 +89,8 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
 
     const lap = devices.laptop(s.screen.d.mat), ph = devices.phone(s.screen.p.mat)
     const laptop = lap.group, phone = ph.group, { lid, scr } = lap, { lean, ps } = ph
-    laptop.position.set(-5.5, 0, -1); laptop.rotation.y = 0.06
-    phone.position.set(17.4, 0, 5.5); phone.rotation.y = -0.2
+    laptop.position.set(-4.1, 0, -1); laptop.rotation.y = 0.06
+    phone.position.set(16.3, 0, 7.6); phone.rotation.y = -0.2       // close in beside the laptop's front corner
     g.add(laptop, phone); platter.add(g)
     Object.assign(s, { lid, laptop, phone, lean, scr, ps })
     return s
@@ -135,8 +135,9 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
     const drift = Math.max(-7, Math.min(7, -vel * 4.5))
     camera.up.set(0, 1, 0)
     const r = home.rest * home.rest * (3 - 2 * home.rest), dist = home.wide + (home.close - home.wide) * r
-    camera.position.set(drift, 9 + dist * 0.22, R + dist + Math.abs(vel) * 2.2)
-    camera.lookAt(drift * 0.35, 7.4 + 1.9 * r, R)
+    // landed, the camera comes down and in, so the screen fills the picture and the base foreshortens
+    camera.position.set(drift, 9 + dist * (0.22 - 0.135 * r), R + dist + Math.abs(vel) * 2.2)
+    camera.lookAt(drift * 0.35, 7.4 + 1.05 * r, R)
     scene.fog.near = dist + 2; scene.fog.far = dist + 96 - 44 * r      // the waiting ones fade back further once a site has landed
     if (state.zoom <= 0) return null
     pa.copy(camera.position); qa.copy(camera.quaternion)
@@ -284,7 +285,7 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
     camera.aspect = w / h
     const across = (camera.aspect < 1.4 ? 24.5 : 27) / (HALF * camera.aspect)
     home.wide = Math.max(across, 17.5 / HALF) * 1.16
-    home.close = Math.max(across * 1.04, 13.6 / HALF)
+    home.close = Math.max(across * (camera.aspect < 1.4 ? 1.04 : 0.9), 12.2 / HALF)
     camera.updateProjectionMatrix()
     wake()
   }

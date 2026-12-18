@@ -87,16 +87,16 @@ export function makeDevices(aniso) {
   const lensGlass = new THREE.MeshStandardMaterial({ color: 0x06070a, metalness: 0.6, roughness: 0.05 })
   const sheen = new THREE.MeshBasicMaterial({ map: sheenTexture(), transparent: true, depthWrite: false, toneMapped: false })
 
-  const BW = 31.3, BD = 21.2, BH = 1.12, FOOT = 0.1, LT = 0.42
+  const BW = 31.3, BD = 21.2, BH = 0.7, FOOT = 0.08, LT = 0.36
   const geo = {
-    base: slab(BW, BD, BH, 1.25, 0.13).rotateX(-Math.PI / 2),
-    lid: slab(BW, BD, LT, 1.25, 0.1).rotateX(-Math.PI / 2),
+    base: slab(BW, BD, BH, 1.25, 0.1).rotateX(-Math.PI / 2),
+    lid: slab(BW, BD, LT, 1.25, 0.09).rotateX(-Math.PI / 2),
     deck: panel(BW - 0.34, BD - 0.34, 1.1).rotateX(-Math.PI / 2),
     bezel: panel(BW - 0.3, BD - 0.3, 1.1),
     screen: new THREE.PlaneGeometry(...LAPTOP_SCREEN),
-    hinge: new THREE.CylinderGeometry(0.4, 0.4, 25, 20).rotateZ(Math.PI / 2),
+    hinge: new THREE.CylinderGeometry(0.28, 0.28, 25, 20).rotateZ(Math.PI / 2),
     foot: new THREE.CylinderGeometry(0.55, 0.55, FOOT, 18),
-    port: new THREE.BoxGeometry(0.06, 0.3, 0.95),
+    port: new THREE.BoxGeometry(0.06, 0.2, 0.9),
     dot: new THREE.CircleGeometry(0.13, 16),
     logo: new THREE.ShapeGeometry((() => { const s = new THREE.Shape(); s.moveTo(-2.3, 3.4); s.lineTo(2.3, 3.4); s.lineTo(0, 0.16); s.closePath(); const b = new THREE.Shape(); b.moveTo(0, -0.16); b.lineTo(2.3, -3.4); b.lineTo(-2.3, -3.4); b.closePath(); return [s, b] })()),
     phone: slab(7.15, 14.7, 0.8, 1.18, 0.11),
@@ -114,9 +114,9 @@ export function makeDevices(aniso) {
   function laptop(screenMat) {
     const group = new THREE.Group()
     const top = FOOT + BH
-    group.add(mesh(geo.base, alu, 0, FOOT + BH / 2, 0, true), mesh(geo.deck, deck, 0, top + 0.012, 0), mesh(geo.hinge, dark, 0, top - 0.12, -BD / 2 + 0.28))
+    group.add(mesh(geo.base, alu, 0, FOOT + BH / 2, 0, true), mesh(geo.deck, deck, 0, top + 0.012, 0), mesh(geo.hinge, dark, 0, top - 0.06, -BD / 2 + 0.22))
     for (const [x, z] of [[-13, -8.2], [13, -8.2], [-13, 8.2], [13, 8.2]]) group.add(mesh(geo.foot, dark, x, FOOT / 2, z))
-    for (const [x, z] of [[-BW / 2, -6.4], [-BW / 2, -4.6], [BW / 2, -6.4]]) group.add(mesh(geo.port, dark, x, FOOT + 0.56, z))
+    for (const [x, z] of [[-BW / 2, -6.4], [-BW / 2, -4.6], [BW / 2, -6.4]]) group.add(mesh(geo.port, dark, x, FOOT + BH / 2, z))
     // the lid turns about the back edge; shut, it lies on the base with the screen facing down
     const lid = new THREE.Group(); lid.position.set(0, top + 0.03, -BD / 2)
     const shell = mesh(geo.lid, alu, 0, LT / 2, BD / 2, true)

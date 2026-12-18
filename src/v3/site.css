@@ -246,3 +246,7 @@ h2{margin:0;font:300 clamp(34px,4.6vw,68px)/1.02 var(--display);letter-spacing:-
 .switch.move{display:none}
 .three .switch.move{display:flex}
 .live .switch.move{display:none}
+
+/* a taller stage, so the landed laptop can be larger */
+.tt{height:clamp(360px,70vh,960px)}
+@media (max-width:700px){.tt{height:auto}}

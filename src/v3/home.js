@@ -231,10 +231,6 @@ if (!calm.matches) {
         liveFrame.classList.add('on')
       } })
     window.__tt = tt.state
-    // two ways to change sites, side by side for Paul to compare: ?move=drop opens on the second
-    const setMove = (m) => { tt.setMode(m); for (const b of $('moveswitch').children) b.setAttribute('aria-pressed', String(b.dataset.move === m)) }
-    for (const b of $('moveswitch').children) b.addEventListener('click', () => { if (state.mode === 'live') setLive(false); setMove(b.dataset.move) })
-    if (new URLSearchParams(location.search).get('move') === 'drop') setMove('drop')
     showSite(state.site, true, true)
   }).catch((err) => {
     console.warn('turntable not available, using the flat frames', err)
