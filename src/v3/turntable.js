@@ -110,18 +110,11 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
 
   // ---- the platter and its stations
   const platter = new THREE.Group(); scene.add(platter)
-  const DISC = R + 21
-  const disc = new THREE.Mesh(new THREE.CylinderGeometry(DISC, DISC, 1.6, 200, 1, true), alu)
-  disc.position.y = -0.8
-  const top = new THREE.Mesh(new THREE.CircleGeometry(DISC, 200), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.55 }))
-  top.rotation.x = -Math.PI / 2; top.receiveShadow = true
-  const shade = new THREE.Mesh(new THREE.CircleGeometry(DISC, 120), new THREE.ShadowMaterial({ opacity: 0.16 }))
-  shade.rotation.x = -Math.PI / 2; shade.position.y = 0.02; shade.receiveShadow = true
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(DISC, 0.2, 10, 240), alu)
-  rim.rotation.x = Math.PI / 2
-  const groove = new THREE.Mesh(new THREE.RingGeometry(R - 19.2, R - 19, 200), new THREE.MeshBasicMaterial({ color: 0xdfe1e5 }))
-  groove.rotation.x = -Math.PI / 2; groove.position.y = 0.03
-  platter.add(disc, top, shade, rim, groove)
+  // No visible platter (Paul, Dec 17: no grey lip, "just spun like some alien thing"): the sites turn on nothing,
+  // and only their soft shadows say there is a floor.
+  const shade = new THREE.Mesh(new THREE.CircleGeometry(R + 60, 96), new THREE.ShadowMaterial({ opacity: 0.2 }))
+  shade.rotation.x = -Math.PI / 2; shade.receiveShadow = true
+  platter.add(shade)
 
   const stations = sites.map((site, i) => {
     const g = new THREE.Group()
@@ -162,7 +155,7 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
   const state = { angle: -step, target: 0, front: 0, turning: true, dragging: false, frames: 0, view: 'home', zoom: 0 }
   const K = 21, C = 6.3, LK = 34, LC = 7.6
   const parts = stations.map(() => ({ x: 0, v: 0 }))
-  const home = { dist: 80 }
+  const home = { wide: 80, close: 60, rest: 0 }      // pulled back while it turns, pushed in once a site has landed
   const pa = new THREE.Vector3(), pb = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion()
   const c0 = new THREE.Vector3(), nrm = new THREE.Vector3(), up = new THREE.Vector3(), right = new THREE.Vector3(), tmp = new THREE.Vector3()
   const HALF = Math.tan(THREE.MathUtils.degToRad(15))
@@ -181,8 +174,10 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
     // the resting view, with a little drift against the turn
     const drift = Math.max(-7, Math.min(7, -vel * 4.5))
     camera.up.set(0, 1, 0)
-    camera.position.set(drift, 9 + home.dist * 0.22, R + home.dist + Math.abs(vel) * 2.2)
-    camera.lookAt(drift * 0.35, 7.4, R)
+    const r = home.rest * home.rest * (3 - 2 * home.rest), dist = home.wide + (home.close - home.wide) * r
+    camera.position.set(drift, 9 + dist * 0.22, R + dist + Math.abs(vel) * 2.2)
+    camera.lookAt(drift * 0.35, 7.4 + 1.9 * r, R)
+    scene.fog.near = dist + 6; scene.fog.far = dist + 112
     if (state.zoom <= 0) return null
     pa.copy(camera.position); qa.copy(camera.quaternion)
     // the live view: square on to the screen at the front, close enough for it to fill the picture
@@ -219,6 +214,9 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
       p.v += ((goal - p.x) * LK - p.v * LC) * dt; p.x += p.v * dt
       if (Math.abs(goal - p.x) > 0.0006 || Math.abs(p.v) > 0.004) busy = true; else { p.x = goal; p.v = 0 }
     })
+    const landed = !state.dragging && Math.abs(state.target - state.angle) < 0.03 && Math.abs(vel) < 0.08 ? 1 : 0
+    home.rest += (landed - home.rest) * Math.min(1, dt * (landed ? 2.6 : 5))
+    if (Math.abs(landed - home.rest) > 0.002) busy = true; else home.rest = landed
     if (zoomT0 >= 0) {
       const t = Math.min(1, (now - zoomT0) / 950)
       state.zoom = zoomFrom + (zoomTo - zoomFrom) * ease(t)
@@ -294,9 +292,10 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
     if (!w || !h) return
     renderer.setSize(w, h, false)
     camera.aspect = w / h
-    home.dist = Math.max((camera.aspect < 1.4 ? 24.5 : 27) / (HALF * camera.aspect), 17.5 / HALF) * 1.16
+    const across = (camera.aspect < 1.4 ? 24.5 : 27) / (HALF * camera.aspect)
+    home.wide = Math.max(across, 17.5 / HALF) * 1.16
+    home.close = Math.max(across * 1.04, 13.6 / HALF)
     camera.updateProjectionMatrix()
-    scene.fog.near = home.dist + 4; scene.fog.far = home.dist + 105
     wake()
   }
   new ResizeObserver(resize).observe(canvas)
