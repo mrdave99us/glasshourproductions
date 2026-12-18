@@ -1,0 +1,189 @@
+import './site.css'
+import counts from './frames.json'
+import { SITES, PINBALL, VIEW, framePaths, mapIndex, indexFromScroll, clampIndex, fitScale } from './sites.js'
+
+const $ = (id) => document.getElementById(id)
+const stage = $('stage'), picker = $('picker'), count = $('count')
+const reels = { d: $('reel-d'), p: $('reel-p') }
+const screens = { d: reels.d.parentElement, p: reels.p.parentElement }
+const small = matchMedia('(max-width:700px)')
+const calm = matchMedia('(prefers-reduced-motion:reduce)')
+
+const state = { site: 0, device: 'p', mode: 'reel', at: { d: 0, p: 0 } }
+const ignoreUntil = { d: 0, p: 0 }   // a reel we moved ourselves must not answer back (no feedback loop)
+window.__v3 = state                   // read by the page checks
+
+const site = () => SITES[state.site]
+const total = (key) => counts[site().slug][key]
+const lead = () => (small.matches ? state.device : 'd')   // the screen the buttons and counter follow
+const other = (key) => (key === 'd' ? 'p' : 'd')
+
+// ---- picker
+SITES.forEach((s, i) => {
+  const b = document.createElement('button')
+  b.setAttribute('role', 'tab')
+  b.innerHTML = `<span class="n">${s.name}</span><span class="more"><span><b>${s.kind}</b><i>${s.line}</i></span></span>`
+  b.addEventListener('click', () => showSite(i))
+  picker.append(b)
+})
+
+// ---- reels
+function fill(key) {
+  const reel = reels[key]
+  reel.replaceChildren(...framePaths(site().slug, key, total(key)).map((src, i) => {
+    const im = new Image()
+    im.alt = i === 0 ? `${site().name}, ${key === 'd' ? 'desktop' : 'phone'} view` : ''
+    im.width = VIEW[key].w; im.height = VIEW[key].h
+    im.loading = i < 2 ? 'eager' : 'lazy'
+    im.decoding = 'async'
+    im.src = src
+    return im
+  }))
+  reel.scrollTop = 0
+  state.at[key] = 0
+}
+
+function go(key, index, smooth = true) {
+  const reel = reels[key]
+  const i = clampIndex(index, total(key))
+  ignoreUntil[key] = performance.now() + 900
+  state.at[key] = i
+  reel.scrollTo({ top: i * reel.clientHeight, behavior: smooth && !calm.matches ? 'smooth' : 'auto' })
+}
+
+for (const key of ['d', 'p']) {
+  let queued = false
+  reels[key].addEventListener('scroll', () => {
+    if (queued) return
+    queued = true
+    requestAnimationFrame(() => {
+      queued = false
+      if (performance.now() < ignoreUntil[key]) return
+      const i = indexFromScroll(reels[key].scrollTop, reels[key].clientHeight, total(key))
+      if (i === state.at[key]) return
+      state.at[key] = i
+      go(other(key), mapIndex(i, total(key), total(other(key))))
+      paint()
+    })
+  }, { passive: true })
+}
+
+function step(delta) {
+  const key = lead()
+  const i = clampIndex(state.at[key] + delta, total(key))
+  if (i === state.at[key]) return
+  go(key, i)
+  go(other(key), mapIndex(i, total(key), total(other(key))))
+  paint()
+}
+
+function paint() {
+  const key = lead(), n = total(key), i = state.at[key]
+  const live = state.mode === 'live'
+  count.textContent = live ? `Live: ${site().host}` : n > 1 ? `Screen ${i + 1} of ${n}` : 'Opening screen'
+  $('prev').disabled = live || i === 0
+  $('next').disabled = live || i >= n - 1
+}
+
+// ---- live sites inside the drawn screens
+const fit = new ResizeObserver((entries) => {
+  for (const e of entries) {
+    const frame = e.target.querySelector('iframe')
+    if (frame) frame.style.transform = `scale(${fitScale(e.contentRect.width, e.target.dataset.key)})`
+  }
+})
+fit.observe(screens.d); fit.observe(screens.p)
+
+function setLive(on) {
+  state.mode = on && site().live ? 'live' : 'reel'
+  stage.dataset.mode = state.mode
+  $('livebtn').setAttribute('aria-pressed', String(state.mode === 'live'))
+  $('livebtn').textContent = state.mode === 'live' ? 'Back to screens' : 'Use it live'
+  for (const key of ['d', 'p']) {
+    screens[key].querySelector('iframe')?.remove()
+    const shown = !small.matches || state.device === key
+    if (state.mode !== 'live' || !shown) continue
+    const frame = document.createElement('iframe')
+    frame.src = site().url
+    frame.title = `${site().name}, the live site at ${key === 'd' ? 'desktop' : 'phone'} size`
+    frame.width = VIEW[key].w; frame.height = VIEW[key].h
+    frame.style.width = VIEW[key].w + 'px'; frame.style.height = VIEW[key].h + 'px'
+    frame.style.transform = `scale(${fitScale(screens[key].clientWidth, key)})`
+    screens[key].append(frame)
+  }
+  paint()
+}
+$('livebtn').addEventListener('click', () => setLive(state.mode !== 'live'))
+
+// ---- choosing a site
+let swapTimer = 0
+function showSite(i, instant = false) {
+  state.site = i
+  ;[...picker.children].forEach((b, n) => b.setAttribute('aria-selected', String(n === i)))
+  picker.children[i].scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  const apply = () => {
+    setLive(false)
+    fill('d'); fill('p')
+    $('visit').href = site().url
+    $('visit').textContent = `Visit ${site().host}`
+    $('livebtn').hidden = !site().live
+    stage.classList.remove('swap')
+    paint()
+  }
+  clearTimeout(swapTimer)
+  if (instant || calm.matches) return apply()
+  stage.classList.add('swap')
+  swapTimer = setTimeout(apply, 280)
+}
+
+// ---- one device at a time on a small screen
+function setDevice(key) {
+  state.device = key
+  stage.dataset.device = small.matches ? key : 'both'
+  for (const b of $('deviceswitch').children) b.setAttribute('aria-pressed', String(b.dataset.device === key))
+  if (state.mode === 'live') setLive(true)
+  // a reel that was hidden has no height until now: put it back where its partner is
+  requestAnimationFrame(() => { go(key, state.at[key], false); paint() })
+}
+for (const b of $('deviceswitch').children) b.addEventListener('click', () => setDevice(b.dataset.device))
+small.addEventListener('change', () => setDevice(state.device))
+
+$('prev').addEventListener('click', () => step(-1))
+$('next').addEventListener('click', () => step(1))
+stage.addEventListener('keydown', (e) => {
+  const d = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]
+  if (!d || state.mode === 'live') return
+  e.preventDefault(); step(d)
+})
+
+// ---- full page view: every screen of both captures, laid flat
+const full = $('full')
+$('fullbtn').addEventListener('click', () => {
+  $('fulltitle').textContent = site().name
+  for (const key of ['d', 'p']) {
+    $('full-' + key).replaceChildren(...framePaths(site().slug, key, total(key)).map((src, i) => {
+      const im = new Image()
+      im.alt = i === 0 ? `${site().name}, the whole ${key === 'd' ? 'desktop' : 'mobile'} page` : ''
+      im.width = VIEW[key].w; im.height = VIEW[key].h
+      im.loading = i < 2 ? 'eager' : 'lazy'
+      im.src = src
+      return im
+    }))
+  }
+  full.showModal()
+  full.scrollTop = 0
+})
+$('fullclose').addEventListener('click', () => full.close())
+
+// ---- the pinball table loads only when asked for
+$('playbtn').addEventListener('click', () => {
+  const frame = document.createElement('iframe')
+  frame.src = PINBALL.url
+  frame.title = 'Midnight in Paris pinball table'
+  frame.allow = 'autoplay; fullscreen'
+  $('cabinet').replaceChildren(frame)
+  frame.focus()
+})
+
+setDevice('p')
+showSite(0, true)

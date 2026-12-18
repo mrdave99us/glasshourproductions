@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>Glass Hour Productions. Websites built to be explored.</title>
+<meta name="description" content="Glass Hour Productions designs and builds websites for bands, venues and agencies. See six of them on a desktop and a phone.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script type="module" src="/src/v3/home.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="bar">
+  <a class="mark" href="/staging-v3/" aria-label="Glass Hour Productions, home">
+    <svg viewBox="0 0 14 18" aria-hidden="true"><path d="M1 1h12L7 8.4z M7 9.6 13 17H1z" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+    <span>Glass Hour</span>
+  </a>
+  <nav class="menu" aria-label="Sections">
+    <a href="#work">Websites</a>
+    <a href="#novelties">Novelties</a>
+    <a class="pill" href="#contact">Start a project</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero wrap">
+    <h1>Websites built<br>to be explored.</h1>
+    <p>Glass Hour designs and builds sites for bands, venues and agencies. Here are six. Scroll inside the screens.</p>
+  </section>
+
+  <section class="work wrap" id="work" aria-label="Websites">
+    <div class="picker" id="picker" role="tablist" aria-label="Choose a website"></div>
+
+    <div class="stagewrap">
+      <div class="stage" id="stage" data-device="both" data-mode="reel" tabindex="0" aria-label="Website preview. Use the arrow keys to move through it.">
+        <div class="monitor">
+          <div class="screen" data-key="d"><div class="reel" id="reel-d"></div></div>
+          <div class="chin" aria-hidden="true"></div>
+          <div class="neck" aria-hidden="true"></div>
+          <div class="foot" aria-hidden="true"></div>
+        </div>
+        <div class="phone">
+          <div class="screen" data-key="p"><div class="reel" id="reel-p"></div></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="steps">
+          <button class="round" id="prev" aria-label="Previous screen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <button class="round" id="next" aria-label="Next screen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <span class="count" id="count" aria-live="polite"></span>
+        </div>
+        <div class="switch" id="deviceswitch" role="group" aria-label="Which screen to show">
+          <button data-device="d">Desktop</button><button data-device="p">Phone</button>
+        </div>
+        <div class="acts">
+          <button class="ghost" id="livebtn" hidden>Use it live</button>
+          <button class="ghost" id="fullbtn">Full page</button>
+          <a class="ghost" id="visit" target="_blank" rel="noopener">Visit site</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="novel wrap" id="novelties">
+    <h2>Novelties</h2>
+    <p class="sub">The extras that give people a reason to come back to a site.</p>
+
+    <div class="table">
+      <div class="cabinet" id="cabinet">
+        <img src="/v3/sites/pinball/d-00.webp" alt="Midnight in Paris, a pinball table with a brass rail, a steam train and a green playfield" width="1280" height="800" loading="lazy">
+        <button class="play" id="playbtn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L13 8z" fill="currentColor"/></svg>Play the table</button>
+      </div>
+      <div class="tablecopy">
+        <h3>Midnight in Paris</h3>
+        <p>A full pinball table built for Lost In Paris. It plays in the browser: flippers on the arrow keys at a desk, or by touch on a phone.</p>
+        <a class="textlink" href="https://preview.glasshourproductions.com/lip-midnight-proofs-6b20ee5f7f/" target="_blank" rel="noopener">Open it full screen</a>
+      </div>
+    </div>
+
+    <ul class="extras">
+      <li>
+        <a href="https://www.hollywoodnightsband.com/" target="_blank" rel="noopener">
+          <span class="crop"><img src="/v3/sites/hollywoodnights/d-05.webp" alt="A lighting desk with five faders over a photo of the band on stage" style="object-position:100% 100%;transform-origin:100% 100%;transform:scale(1.7)"></span>
+          <b>The light board</b>
+          <span>Hollywood Nights. Push the faders and relight a real photo of the band.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://www.hollywoodnightsband.com/" target="_blank" rel="noopener">
+          <span class="crop"><img src="/v3/sites/hollywoodnights/d-01.webp" alt="A map of the United States with tour stops marked" style="object-position:100% 45%;transform-origin:100% 45%;transform:scale(2.3)"></span>
+          <b>The tour map</b>
+          <span>Hollywood Nights. Type a city and see how close the bus gets to you.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://wideawakeartists.net/" target="_blank" rel="noopener">
+          <span class="crop"><img src="/v3/sites/wideawake/d-00.webp" alt="An old television showing static with the words Wide Awake" style="object-position:50% 40%;transform-origin:50% 42%;transform:scale(1.45)"></span>
+          <b>The television</b>
+          <span>Wide Awake. The home page is a television. Turn the dial to change the channel.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://lipband.com/" target="_blank" rel="noopener">
+          <span class="crop"><img src="/v3/sites/lip/d-00.webp" alt="A photo split by a glowing diagonal line, a club on one side and a formal event on the other"></span>
+          <b>The slash</b>
+          <span>Lost In Paris. Drag the line between the club night and the private event.</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="contact wrap" id="contact">
+    <h2>Have a site in mind?</h2>
+    <p class="sub">Tell us what it is for and when you need it. A person reads every message and writes back.</p>
+    <a class="pill big" href="mailto:glasshourproductions@gmail.com?subject=A%20new%20project">Start a project</a>
+    <a class="textlink" href="mailto:glasshourproductions@gmail.com">glasshourproductions@gmail.com</a>
+  </section>
+</main>
+
+<footer class="footer wrap">
+  <img src="/brand/gh-lockup-800.webp" alt="Glass Hour Productions" width="800" height="578" loading="lazy">
+  <p>Glass Hour Productions</p>
+</footer>
+
+<dialog class="full" id="full" aria-labelledby="fulltitle">
+  <header>
+    <h2 id="fulltitle"></h2>
+    <button class="round" id="fullclose" aria-label="Close the full page view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+  </header>
+  <div class="sheets">
+    <figure class="sheet d"><figcaption>Desktop</figcaption><div id="full-d"></div></figure>
+    <figure class="sheet p"><figcaption>Mobile</figcaption><div id="full-p"></div></figure>
+  </div>
+</dialog>
+</body>
+</html>

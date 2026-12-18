@@ -1,0 +1,58 @@
+// V3 data and the small pure rules the page and its test both use.
+// `live` is true only where the site lets another page show it in a frame (checked Dec 17 2026:
+// Hollywood Nights, Magical Mystery Doors and Go Go Gadjet send X-Frame-Options: SAMEORIGIN).
+
+export const SITES = [
+  { slug: 'hollywoodnights', name: 'Hollywood Nights', kind: 'Bob Seger tribute',
+    line: 'A show day told by the clock, from load-in and line check to the encore.',
+    url: 'https://www.hollywoodnightsband.com/', host: 'hollywoodnightsband.com', live: false },
+  { slug: 'mmd', name: 'Magical Mystery Doors', kind: 'Touring show',
+    line: 'Three doors, three shows. Tour dates, film and the band behind them.',
+    url: 'https://magicalmysterydoors.com/', host: 'magicalmysterydoors.com', live: false },
+  { slug: 'blueraven', name: 'Blue Raven', kind: 'Booking agency',
+    line: 'A full roster of tribute acts, their tour dates and a booking desk.',
+    url: 'https://blueravenartists.com/', host: 'blueravenartists.com', live: true },
+  { slug: 'wideawake', name: 'Wide Awake', kind: 'Artist agency',
+    line: 'The home page is a television. Turn the dial to change the channel.',
+    url: 'https://wideawakeartists.net/', host: 'wideawakeartists.net', live: true },
+  { slug: 'lip', name: 'Lost In Paris', kind: 'Party band',
+    line: 'One band, two rooms. Drag the slash between the club and the event.',
+    url: 'https://lipband.com/', host: 'lipband.com', live: true },
+  { slug: 'gogogadjet', name: 'Go Go Gadjet', kind: 'Event band',
+    line: 'Shows, video and private events for a band with a full production.',
+    url: 'https://gogogadjet.com/', host: 'gogogadjet.com', live: false },
+]
+
+export const PINBALL = {
+  slug: 'pinball',
+  url: 'https://preview.glasshourproductions.com/lip-midnight-proofs-6b20ee5f7f/',
+}
+
+// The real size each capture was taken at. The frames in the page keep these shapes.
+export const VIEW = { d: { w: 1440, h: 900 }, p: { w: 390, h: 844 } }
+
+export function framePaths(slug, key, count) {
+  return Array.from({ length: count }, (_, i) => `/v3/sites/${slug}/${key}-${String(i).padStart(2, '0')}.webp`)
+}
+
+export function clampIndex(i, count) {
+  return Math.max(0, Math.min(count - 1, Math.round(i)))
+}
+
+// Desktop and phone captures of one site are different lengths. This keeps the two screens at the
+// same place in the page: first stays with first, last with last, the rest in proportion.
+export function mapIndex(i, from, to) {
+  if (to <= 1 || from <= 1) return 0
+  return clampIndex((i * (to - 1)) / (from - 1), to)
+}
+
+// Which screen a reel is showing, from how far it has been scrolled.
+export function indexFromScroll(scrollTop, frameHeight, count) {
+  if (!(frameHeight > 0)) return 0
+  return clampIndex(scrollTop / frameHeight, count)
+}
+
+// How much to shrink a full-size live site so it fits the drawn screen.
+export function fitScale(screenWidth, key) {
+  return screenWidth / VIEW[key].w
+}
