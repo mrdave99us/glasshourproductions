@@ -12,10 +12,11 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)')
 const state = { site: 0, device: 'p', mode: 'reel', at: { d: 0, p: 0 } }
 const ignoreUntil = { d: 0, p: 0 }   // a reel we moved ourselves must not answer back (no feedback loop)
 window.__v3 = state                   // read by the page checks
+let tt = null                         // the 3D turntable, when the browser can draw it
 
 const site = () => SITES[state.site]
 const total = (key) => counts[site().slug][key]
-const lead = () => (small.matches ? state.device : 'd')   // the screen the buttons and counter follow
+const lead = () => (tt ? 'd' : small.matches ? state.device : 'd')   // the screen the buttons and counter follow
 const other = (key) => (key === 'd' ? 'p' : 'd')
 
 // ---- picker
@@ -29,6 +30,7 @@ SITES.forEach((s, i) => {
 
 // ---- reels
 function fill(key) {
+  if (tt) { state.at[key] = 0; tt.showFrame(state.site, key, 0, true); return }
   const reel = reels[key]
   reel.replaceChildren(...framePaths(site().slug, key, total(key)).map((src, i) => {
     const im = new Image()
@@ -46,6 +48,7 @@ function fill(key) {
 function go(key, index, smooth = true) {
   const reel = reels[key]
   const i = clampIndex(index, total(key))
+  if (tt) { state.at[key] = i; tt.showFrame(state.site, key, i, !smooth); return }
   ignoreUntil[key] = performance.now() + 900
   state.at[key] = i
   reel.scrollTo({ top: i * reel.clientHeight, behavior: smooth && !calm.matches ? 'smooth' : 'auto' })
@@ -117,8 +120,9 @@ $('livebtn').addEventListener('click', () => setLive(state.mode !== 'live'))
 
 // ---- choosing a site
 let swapTimer = 0
-function showSite(i, instant = false) {
+function showSite(i, instant = false, turned = false) {
   state.site = i
+  if (tt && !turned) tt.turnTo(i)
   ;[...picker.children].forEach((b, n) => b.setAttribute('aria-selected', String(n === i)))
   picker.children[i].scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
   const apply = () => {
@@ -126,12 +130,12 @@ function showSite(i, instant = false) {
     fill('d'); fill('p')
     $('visit').href = site().url
     $('visit').textContent = `Visit ${site().host}`
-    $('livebtn').hidden = !site().live
+    $('livebtn').hidden = !site().live || !!tt
     stage.classList.remove('swap')
     paint()
   }
   clearTimeout(swapTimer)
-  if (instant || calm.matches) return apply()
+  if (instant || tt || calm.matches) return apply()
   stage.classList.add('swap')
   swapTimer = setTimeout(apply, 280)
 }
@@ -150,11 +154,13 @@ small.addEventListener('change', () => setDevice(state.device))
 
 $('prev').addEventListener('click', () => step(-1))
 $('next').addEventListener('click', () => step(1))
-stage.addEventListener('keydown', (e) => {
+const keys = (e) => {
   const d = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]
   if (!d || state.mode === 'live') return
   e.preventDefault(); step(d)
-})
+}
+stage.addEventListener('keydown', keys)
+$('tt').addEventListener('keydown', keys)
 
 // ---- full page view: every screen of both captures, laid flat
 const full = $('full')
@@ -187,3 +193,18 @@ $('playbtn').addEventListener('click', () => {
 
 setDevice('p')
 showSite(0, true)
+
+// ---- the turntable replaces the flat frames wherever the browser can draw 3D and motion is welcome
+if (!calm.matches) {
+  const wrap = $('tt').parentElement
+  wrap.classList.add('three')
+  import('./turntable.js').then(({ createTurntable }) => {
+    tt = createTurntable($('tt'), { sites: SITES, counts, onSelect: (i) => showSite(i, true, true) })
+    window.__tt = tt.state
+    showSite(state.site, true, true)
+  }).catch((err) => {
+    console.warn('turntable not available, using the flat frames', err)
+    tt = null
+    wrap.classList.remove('three')
+  })
+}

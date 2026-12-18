@@ -52,6 +52,36 @@ export function indexFromScroll(scrollTop, frameHeight, count) {
   return clampIndex(scrollTop / frameHeight, count)
 }
 
+// ---- the turntable: every site stands at a station on one round platter.
+// The platter's angle A is "which station angle is at the front". All of these are pure so the
+// page and the test agree on where things are.
+export const LID = { rest: 0.3, open: 1.85 }          // radians: nearly shut while waiting, open at the front
+const TAU = Math.PI * 2
+export const stationStep = (n) => TAU / n
+export const stationAngle = (i, n) => i * stationStep(n)
+const mod = (a, m) => ((a % m) + m) % m
+
+export function nearestStation(angle, n) {
+  return mod(Math.round(angle / stationStep(n)), n)
+}
+
+// The angle to turn to so station `to` comes to the front by the shorter way round from `from`.
+export function shortestTurn(from, to, n) {
+  const want = stationAngle(to, n)
+  let d = mod(want - from, TAU)
+  if (d > Math.PI) d -= TAU
+  return from + d
+}
+
+// How awake a station is (0 waiting, 1 at the front), from how far round the platter it sits.
+export function wakeAt(angle, i, n) {
+  const d = Math.abs(mod(stationAngle(i, n) - angle + Math.PI, TAU) - Math.PI) / stationStep(n)
+  const t = Math.min(1, Math.max(0, (d - 0.08) / (0.8 - 0.08)))
+  return 1 - t * t * (3 - 2 * t)
+}
+
+export const lidAngle = (wake) => LID.rest + (LID.open - LID.rest) * wake
+
 // How much to shrink a full-size live site so it fits the drawn screen.
 export function fitScale(screenWidth, key) {
   return screenWidth / VIEW[key].w
