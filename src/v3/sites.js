@@ -55,7 +55,7 @@ export function indexFromScroll(scrollTop, frameHeight, count) {
 // ---- the turntable: every site stands at a station on one round platter.
 // The platter's angle A is "which station angle is at the front". All of these are pure so the
 // page and the test agree on where things are.
-export const LID = { rest: 0.3, open: 1.85 }          // radians: nearly shut while waiting, open at the front
+export const LID = { rest: 0.62, open: 1.85 }         // radians: ajar while waiting so the screen glows, open at the front
 const TAU = Math.PI * 2
 export const stationStep = (n) => TAU / n
 export const stationAngle = (i, n) => i * stationStep(n)

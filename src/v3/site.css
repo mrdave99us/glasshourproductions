@@ -200,3 +200,38 @@ h2{margin:0;font:300 clamp(34px,4.6vw,68px)/1.02 var(--display);letter-spacing:-
 .three .controls{padding-right:0;margin-top:6px}
 .three.stagewrap{margin-top:clamp(-70px,-4vw,-20px)}
 @media (max-width:700px){.tt{aspect-ratio:4/3;width:calc(100% + 40px);margin-inline:-20px;max-width:none}.three.stagewrap{margin-top:0}}
+
+/* ---- centred layout (Dec 17, Paul): the platter is the whole first screen, names in a row beneath it */
+.hero{text-align:center;padding-top:clamp(22px,4vh,52px);padding-bottom:0}
+.hero h1{font-size:clamp(40px,5.2vw,88px)}
+.hero p{margin:14px auto 0}
+@media (min-width:900px){.hero h1 br{display:none}}
+.work{display:block;max-width:none;padding-inline:0}
+.ttwrap{position:relative;overflow:hidden}
+.tt{aspect-ratio:auto;height:clamp(360px,66vh,900px);-webkit-mask-image:none;mask-image:none}
+.three.stagewrap{margin-top:clamp(-40px,-3vh,-8px)}
+.live .tt{height:clamp(420px,88vh,1200px)}
+.ttwrap iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff;opacity:0;pointer-events:none;transition:opacity .3s}
+.ttwrap iframe.on{opacity:1;pointer-events:auto}
+.stage{max-width:940px;margin-inline:auto}
+.picker{position:static;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px clamp(18px,2.6vw,44px);padding-inline:clamp(20px,4vw,56px);margin:0}
+.picker button,.picker button:last-child{width:auto;padding:8px 0;border:0;border-radius:0;height:auto;background:none}
+.picker button[aria-selected=true]{background:none;color:var(--ink);box-shadow:inset 0 -1px 0 var(--ink)}
+.picker .n{font:400 clamp(17px,1.5vw,25px)/1.2 var(--display);letter-spacing:-.01em;white-space:nowrap}
+.picker .more{display:none}
+.caption{margin:16px auto 0;padding-inline:20px;max-width:56ch;min-height:3.2em;text-align:center;color:var(--mute);font-size:16px;line-height:1.5}
+.caption b{display:block;font:500 12px/1.6 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.controls,.three .controls{justify-content:center;gap:12px 28px;padding-inline:20px;margin-top:14px}
+.three.live .switch{display:flex}
+.live .picker,.live .caption,.live .steps{display:none}
+@media (max-width:700px){
+  .tt{height:auto;aspect-ratio:4/3;width:100%;margin-inline:0}
+  .live .tt{aspect-ratio:auto;height:78vh}
+  .picker{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:0 22px}
+}
+@media (min-width:2200px){.caption{font-size:20px}.picker .n{font-size:30px}}
+
+/* live: the stage sits just under the bar and fills the rest of the window, with its buttons still in view */
+.ttwrap{scroll-margin-top:68px}
+.live .tt{height:max(380px,calc(100dvh - 68px - 84px))}
+@media (max-width:700px){.live .tt{aspect-ratio:auto;height:max(360px,calc(100dvh - 68px - 150px))}}

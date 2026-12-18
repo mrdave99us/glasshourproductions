@@ -5,11 +5,11 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { framePaths, stationAngle, stationStep, nearestStation, shortestTurn, wakeAt, lidAngle } from './sites.js'
 
-const R = 62                                 // platter radius to the middle of a station
+const R = 50                                 // platter radius to the middle of a station
 const SIZE = { d: [1280, 800], p: [390, 844] }
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
-export function createTurntable(canvas, { sites, counts, onSelect }) {
+export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
   const n = sites.length, step = stationStep(n)
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2))
@@ -30,13 +30,13 @@ export function createTurntable(canvas, { sites, counts, onSelect }) {
   sun.target.position.set(0, 0, R)
   sun.castShadow = true
   sun.shadow.mapSize.set(2048, 2048)
-  Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 60, bottom: -60, near: 10, far: 220 })
+  Object.assign(sun.shadow.camera, { left: -80, right: 80, top: 60, bottom: -70, near: 10, far: 240 })
   sun.shadow.radius = 7; sun.shadow.bias = -0.0004
   scene.add(sun, sun.target)
 
   // ---- materials
   const alu = new THREE.MeshStandardMaterial({ color: 0xc9ccd2, metalness: 1, roughness: 0.34 })
-  const glass = new THREE.MeshStandardMaterial({ color: 0x050506, metalness: 0, roughness: 0.3, envMapIntensity: 0.1 })
+  const glass = new THREE.MeshBasicMaterial({ color: 0x0a0a0c })      // the black surround of a screen: it must stay black in any light
   const titan = new THREE.MeshStandardMaterial({ color: 0x2b2d31, metalness: 1, roughness: 0.3 })
   const rubber = new THREE.MeshStandardMaterial({ color: 0x1b1c1f, metalness: 0, roughness: 0.8 })
   const maxAniso = renderer.capabilities.getMaxAnisotropy()
@@ -72,6 +72,7 @@ export function createTurntable(canvas, { sites, counts, onSelect }) {
   const phoneGeo = new RoundedBoxGeometry(7.4, 15.3, 0.82, 5, 0.4)
   const phoneGlassGeo = new THREE.PlaneGeometry(7.0, 14.9)
   const phoneScreenGeo = new THREE.PlaneGeometry(6.62, 14.33)
+  const dockGeo = new RoundedBoxGeometry(8.6, 0.44, 5.4, 3, 0.2)
   const lensGeo = new THREE.CylinderGeometry(0.72, 0.72, 0.16, 28)
 
   // ---- screens are canvases, so a new capture can slide in the way a page scrolls
@@ -118,7 +119,7 @@ export function createTurntable(canvas, { sites, counts, onSelect }) {
   shade.rotation.x = -Math.PI / 2; shade.position.y = 0.02; shade.receiveShadow = true
   const rim = new THREE.Mesh(new THREE.TorusGeometry(DISC, 0.2, 10, 240), alu)
   rim.rotation.x = Math.PI / 2
-  const groove = new THREE.Mesh(new THREE.RingGeometry(R - 24.2, R - 24, 200), new THREE.MeshBasicMaterial({ color: 0xdfe1e5 }))
+  const groove = new THREE.Mesh(new THREE.RingGeometry(R - 19.2, R - 19, 200), new THREE.MeshBasicMaterial({ color: 0xdfe1e5 }))
   groove.rotation.x = -Math.PI / 2; groove.position.y = 0.03
   platter.add(disc, top, shade, rim, groove)
 
@@ -139,8 +140,9 @@ export function createTurntable(canvas, { sites, counts, onSelect }) {
     const scr = new THREE.Mesh(screenGeo, s.screen.d.mat); scr.rotation.x = Math.PI / 2; scr.position.set(0, -0.055, 11.1)
     lid.add(shell, bezel, scr); laptop.add(base, keys, lid)
 
-    const phone = new THREE.Group(); phone.position.set(17.6, 0, 6.5)
-    const lean = new THREE.Group(); lean.rotation.x = -0.1; phone.add(lean)
+    const phone = new THREE.Group(); phone.position.set(17.4, 0, 5.5); phone.rotation.y = -0.2
+    const dock = new THREE.Mesh(dockGeo, alu); dock.position.set(0, 0.22, -1.1); dock.castShadow = true
+    const lean = new THREE.Group(); lean.position.set(0, 0.44, 0); phone.add(dock, lean)
     const body = new THREE.Mesh(phoneGeo, titan); body.position.y = 7.65; body.castShadow = true
     const pg = new THREE.Mesh(phoneGlassGeo, glass); pg.position.set(0, 7.65, 0.43)
     const ps = new THREE.Mesh(phoneScreenGeo, s.screen.p.mat); ps.position.set(0, 7.65, 0.455)
@@ -150,43 +152,91 @@ export function createTurntable(canvas, { sites, counts, onSelect }) {
     lean.add(body, pg, ps, back, lens, lens2)
 
     g.add(laptop, phone); platter.add(g)
-    Object.assign(s, { lid, phone })
+    Object.assign(s, { lid, phone, lean, scr, ps })
     return s
   })
   stations.forEach((s) => { draw(s, 'd'); draw(s, 'p') })
 
-  // ---- motion
-  const state = { angle: -step, target: 0, front: 0, turning: false, dragging: false, frames: 0 }
-  let tween = null, raf = 0, visible = true
+  // ---- motion: the platter's angle rides a spring (push off, slight overshoot, settle),
+  // and every lid and phone rides a softer spring of its own, so they open a beat after arriving.
+  const state = { angle: -step, target: 0, front: 0, turning: true, dragging: false, frames: 0, view: 'home', zoom: 0 }
+  const K = 21, C = 6.3, LK = 34, LC = 7.6
+  const parts = stations.map(() => ({ x: 0, v: 0 }))
+  const home = { dist: 80 }
+  const pa = new THREE.Vector3(), pb = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion()
+  const c0 = new THREE.Vector3(), nrm = new THREE.Vector3(), up = new THREE.Vector3(), right = new THREE.Vector3(), tmp = new THREE.Vector3()
+  const HALF = Math.tan(THREE.MathUtils.degToRad(15))
+  let vel = 0, raf = 0, visible = true, last = 0, zoomT0 = -1, zoomFrom = 0, zoomTo = 0, liveView = 'd', rectSent = false
+
   function pose() {
     platter.rotation.y = -state.angle
     stations.forEach((s, i) => {
-      const w = wakeAt(state.angle, i, n)
+      const w = Math.max(0, Math.min(1.15, parts[i].x))
       s.lid.rotation.x = -lidAngle(w)
-      s.phone.rotation.y = -0.2 + (1 - w) * Math.PI
+      s.lean.rotation.x = -(0.2 + (1 - w) * 1.05)
     })
   }
+
+  function aim() {
+    // the resting view, with a little drift against the turn
+    const drift = Math.max(-7, Math.min(7, -vel * 4.5))
+    camera.up.set(0, 1, 0)
+    camera.position.set(drift, 9 + home.dist * 0.22, R + home.dist + Math.abs(vel) * 2.2)
+    camera.lookAt(drift * 0.35, 7.4, R)
+    if (state.zoom <= 0) return null
+    pa.copy(camera.position); qa.copy(camera.quaternion)
+    // the live view: square on to the screen at the front, close enough for it to fill the picture
+    platter.updateMatrixWorld(true)
+    const s = stations[state.front], mesh = liveView === 'd' ? s.scr : s.ps
+    const [sw, sh] = liveView === 'd' ? [30.2, 18.875] : [6.62, 14.33]
+    mesh.getWorldPosition(c0); mesh.getWorldDirection(nrm)
+    right.setFromMatrixColumn(mesh.matrixWorld, 0).normalize(); up.setFromMatrixColumn(mesh.matrixWorld, 1).normalize()
+    const d = Math.max(sh / 2 / (HALF * 0.9), sw / 2 / (HALF * camera.aspect * 0.92))
+    camera.position.copy(c0).addScaledVector(nrm, d); camera.up.copy(up); camera.lookAt(c0)
+    pb.copy(camera.position); qb.copy(camera.quaternion)
+    camera.position.lerpVectors(pa, pb, state.zoom); camera.quaternion.slerpQuaternions(qa, qb, state.zoom)
+    return { sw, sh }
+  }
+
+  function screenRect({ sw, sh }) {
+    const w = canvas.clientWidth, h = canvas.clientHeight
+    const px = (sx, sy) => { tmp.copy(c0).addScaledVector(right, sx * sw / 2).addScaledVector(up, sy * sh / 2).project(camera); return [(tmp.x + 1) / 2 * w, (1 - tmp.y) / 2 * h] }
+    const [x0, y0] = px(-1, 1), [x1, y1] = px(1, -1)
+    return { left: x0, top: y0, width: x1 - x0, height: y1 - y0 }
+  }
+
   function frame(now) {
     raf = 0
+    const dt = last ? Math.min(0.034, (now - last) / 1000) : 0.016
+    last = now
     let busy = false
-    if (tween) {
-      const t = Math.min(1, (now - tween.t0) / tween.dur)
-      state.angle = tween.from + (tween.to - tween.from) * ease(t)
-      if (t >= 1) { tween = null; state.turning = false } else busy = true
+    if (!state.dragging) {
+      for (let k = 0; k < 2; k++) { vel += ((state.target - state.angle) * K - vel * C) * (dt / 2); state.angle += vel * (dt / 2) }
+      if (Math.abs(state.target - state.angle) < 0.0004 && Math.abs(vel) < 0.003) { state.angle = state.target; vel = 0; state.turning = false } else busy = true
+    }
+    stations.forEach((s, i) => {
+      const p = parts[i], goal = Math.pow(wakeAt(state.angle, i, n), 2.6)
+      p.v += ((goal - p.x) * LK - p.v * LC) * dt; p.x += p.v * dt
+      if (Math.abs(goal - p.x) > 0.0006 || Math.abs(p.v) > 0.004) busy = true; else { p.x = goal; p.v = 0 }
+    })
+    if (zoomT0 >= 0) {
+      const t = Math.min(1, (now - zoomT0) / 950)
+      state.zoom = zoomFrom + (zoomTo - zoomFrom) * ease(t)
+      if (t >= 1) zoomT0 = -1; else busy = true
     }
     for (const s of stations) for (const k of ['d', 'p']) if (s.screen[k].t0 >= 0 && draw(s, k, now)) busy = true
     pose()
+    const live = aim()
     renderer.render(scene, camera)
     state.frames++
-    if ((busy || state.dragging) && visible) wake()
+    if (live && state.zoom >= 0.999 && !busy) { onLive?.(screenRect(live), liveView); rectSent = true }
+    else if (rectSent) { onLive?.(null, liveView); rectSent = false }
+    if ((busy || state.dragging) && visible) wake(); else last = 0
   }
   function wake() { if (!raf) raf = requestAnimationFrame(frame) }
 
-  function turnTo(index, quick = false) {
-    const to = shortestTurn(state.angle, index, n)
-    const steps = Math.abs(to - state.angle) / step
-    state.front = index; state.target = to; state.turning = true
-    tween = { from: state.angle, to, t0: performance.now(), dur: quick ? 1 : 900 + 520 * Math.min(steps, 3) }
+  function turnTo(index) {
+    state.front = index; state.target = shortestTurn(state.angle, index, n); state.turning = true
     wake()
   }
   function showFrame(index, view, i, instant = false) {
@@ -196,11 +246,20 @@ export function createTurntable(canvas, { sites, counts, onSelect }) {
     image(stations[index].paths[view][i])
     draw(stations[index], view); wake()
   }
+  // 'home' is the platter; 'd' or 'p' pushes the camera in on the laptop or the phone at the front
+  function setView(view) {
+    if (view !== 'home' && state.view !== 'home' && view !== liveView) state.zoom = 0.3      // step back, then in on the other one
+    if (view !== 'home') liveView = view
+    state.view = view
+    zoomFrom = state.zoom; zoomTo = view === 'home' ? 0 : 1; zoomT0 = performance.now()
+    wake()
+  }
 
   // ---- grab the platter and spin it
   let drag = null
   canvas.addEventListener('pointerdown', (e) => {
-    drag = { x: e.clientX, a: state.angle, moved: 0, lastX: e.clientX, lastT: e.timeStamp, v: 0 }
+    if (state.view !== 'home') return
+    drag = { x: e.clientX, a: state.angle, moved: 0, lastA: state.angle, lastT: e.timeStamp }
     try { canvas.setPointerCapture(e.pointerId) } catch { /* a pointer that is already gone */ }
   })
   canvas.addEventListener('pointermove', (e) => {
@@ -208,19 +267,21 @@ export function createTurntable(canvas, { sites, counts, onSelect }) {
     const dx = e.clientX - drag.x
     drag.moved = Math.max(drag.moved, Math.abs(dx))
     if (drag.moved < 6) return
-    tween = null; state.dragging = true; canvas.classList.add('grabbing')
-    state.angle = drag.a - dx * (step / (canvas.clientWidth * 0.5))
-    drag.v = (e.clientX - drag.lastX) / Math.max(1, e.timeStamp - drag.lastT); drag.lastX = e.clientX; drag.lastT = e.timeStamp
+    state.dragging = true; canvas.classList.add('grabbing')
+    state.angle = drag.a - dx * (step / Math.min(canvas.clientWidth * 0.5, 620))
+    const dtm = Math.max(1, e.timeStamp - drag.lastT) / 1000
+    vel = vel * 0.5 + ((state.angle - drag.lastA) / dtm) * 0.5              // the hand's speed carries into the spin
+    drag.lastA = state.angle; drag.lastT = e.timeStamp
     wake()
   })
   const release = () => {
     if (!drag) return
-    const was = drag; drag = null
+    drag = null
     canvas.classList.remove('grabbing')
     if (!state.dragging) return
     state.dragging = false
-    const flick = Math.max(-0.6, Math.min(0.6, -was.v * 0.35))          // a quick throw carries one station further
-    const index = nearestStation(state.angle + flick * step, n)
+    vel = Math.max(-9, Math.min(9, vel))
+    const index = nearestStation(state.angle + vel * 0.15, n)
     turnTo(index)
     onSelect?.(index)
   }
@@ -233,12 +294,9 @@ export function createTurntable(canvas, { sites, counts, onSelect }) {
     if (!w || !h) return
     renderer.setSize(w, h, false)
     camera.aspect = w / h
-    const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
-    const dist = Math.max((camera.aspect < 1.4 ? 24.5 : 27) / (half * camera.aspect), 17.5 / half) * 1.16
-    camera.position.set(0, 9 + dist * 0.22, R + dist)
-    camera.lookAt(0, 7.4, R)
+    home.dist = Math.max((camera.aspect < 1.4 ? 24.5 : 27) / (HALF * camera.aspect), 17.5 / HALF) * 1.16
     camera.updateProjectionMatrix()
-    scene.fog.near = dist + 6; scene.fog.far = dist + 118
+    scene.fog.near = home.dist + 4; scene.fog.far = home.dist + 105
     wake()
   }
   new ResizeObserver(resize).observe(canvas)
@@ -246,5 +304,5 @@ export function createTurntable(canvas, { sites, counts, onSelect }) {
   resize(); pose()
   turnTo(0)                                    // arrive with one turn of the platter
 
-  return { state, turnTo, showFrame, stations }
+  return { state, turnTo, showFrame, setView, stations }
 }

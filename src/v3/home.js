@@ -13,6 +13,8 @@ const state = { site: 0, device: 'p', mode: 'reel', at: { d: 0, p: 0 } }
 const ignoreUntil = { d: 0, p: 0 }   // a reel we moved ourselves must not answer back (no feedback loop)
 window.__v3 = state                   // read by the page checks
 let tt = null                         // the 3D turntable, when the browser can draw it
+let liveKey = 'd', liveFrame = null   // which screen the live site is on in the 3D view, and its frame
+const wrap = $('ttwrap').parentElement
 
 const site = () => SITES[state.site]
 const total = (key) => counts[site().slug][key]
@@ -101,7 +103,25 @@ function setLive(on) {
   state.mode = on && site().live ? 'live' : 'reel'
   stage.dataset.mode = state.mode
   $('livebtn').setAttribute('aria-pressed', String(state.mode === 'live'))
-  $('livebtn').textContent = state.mode === 'live' ? 'Back to screens' : 'Use it live'
+  $('livebtn').textContent = state.mode === 'live' ? (tt ? 'Back to the turntable' : 'Back to screens') : 'Use it live'
+  wrap.classList.toggle('live', state.mode === 'live')
+  if (tt) {
+    liveFrame?.remove(); liveFrame = null
+    if (state.mode === 'live') {
+      liveFrame = document.createElement('iframe')
+      liveFrame.src = site().url
+      liveFrame.title = `${site().name}, the live site at ${liveKey === 'd' ? 'laptop' : 'phone'} size`
+      liveFrame.width = VIEW[liveKey].w; liveFrame.height = VIEW[liveKey].h
+      liveFrame.style.width = VIEW[liveKey].w + 'px'; liveFrame.style.height = VIEW[liveKey].h + 'px'
+      liveFrame.dataset.key = liveKey
+      $('ttwrap').append(liveFrame)
+    }
+    for (const b of $('deviceswitch').children) b.setAttribute('aria-pressed', String(b.dataset.device === liveKey))
+    tt.setView(state.mode === 'live' ? liveKey : 'home')
+    if (state.mode === 'live') requestAnimationFrame(() => $('ttwrap').scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' }))
+    paint()
+    return
+  }
   for (const key of ['d', 'p']) {
     screens[key].querySelector('iframe')?.remove()
     const shown = !small.matches || state.device === key
@@ -130,7 +150,8 @@ function showSite(i, instant = false, turned = false) {
     fill('d'); fill('p')
     $('visit').href = site().url
     $('visit').textContent = `Visit ${site().host}`
-    $('livebtn').hidden = !site().live || !!tt
+    $('livebtn').hidden = !site().live
+    $('caption').innerHTML = `<b>${site().kind}</b>${site().line}`
     stage.classList.remove('swap')
     paint()
   }
@@ -142,6 +163,7 @@ function showSite(i, instant = false, turned = false) {
 
 // ---- one device at a time on a small screen
 function setDevice(key) {
+  if (tt) { liveKey = key; if (state.mode === 'live') setLive(true); return }
   state.device = key
   stage.dataset.device = small.matches ? key : 'both'
   for (const b of $('deviceswitch').children) b.setAttribute('aria-pressed', String(b.dataset.device === key))
@@ -196,10 +218,17 @@ showSite(0, true)
 
 // ---- the turntable replaces the flat frames wherever the browser can draw 3D and motion is welcome
 if (!calm.matches) {
-  const wrap = $('tt').parentElement
   wrap.classList.add('three')
   import('./turntable.js').then(({ createTurntable }) => {
-    tt = createTurntable($('tt'), { sites: SITES, counts, onSelect: (i) => showSite(i, true, true) })
+    tt = createTurntable($('tt'), { sites: SITES, counts, onSelect: (i) => showSite(i, true, true),
+      // the camera has settled square on to a screen: lay the real site exactly over it
+      onLive: (rect, key) => {
+        if (!liveFrame || liveFrame.dataset.key !== key) return
+        if (!rect) { liveFrame.classList.remove('on'); return }
+        liveFrame.style.left = rect.left + 'px'; liveFrame.style.top = rect.top + 'px'
+        liveFrame.style.transform = `scale(${rect.width / VIEW[key].w})`
+        liveFrame.classList.add('on')
+      } })
     window.__tt = tt.state
     showSite(state.site, true, true)
   }).catch((err) => {
