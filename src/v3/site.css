@@ -289,3 +289,25 @@ h2{margin:0;font:300 clamp(34px,4.6vw,68px)/1.02 var(--display);letter-spacing:-
 .ghost.live{background:var(--ink);border-color:var(--ink);color:#fff;padding:0 22px}
 .ghost.live:hover{background:#2a2c31}
 .ghost.live[aria-pressed=true]{background:#fff;color:var(--ink)}
+
+/* ---- lights out: every colour on the page is a mix between its day value and its night value, set by --d (0 day, 1 night) */
+:root{--d:0;
+  --page:color-mix(in srgb,#fff,#08090b calc(var(--d)*100%));
+  --ink:color-mix(in srgb,#0e0f11,#f3f3f1 calc(var(--d)*100%));
+  --mute:color-mix(in srgb,#5d6168,#a4a7ad calc(var(--d)*100%));
+  --faint:color-mix(in srgb,#8b9098,#6f737a calc(var(--d)*100%));
+  --line:color-mix(in srgb,#e6e7ea,#23252a calc(var(--d)*100%));
+  --wash:color-mix(in srgb,#f5f6f7,#15161a calc(var(--d)*100%))}
+body{position:relative}
+.dusk{position:absolute;left:0;top:100vh;width:1px;height:27vh;pointer-events:none}
+.bar{background:color-mix(in srgb,var(--page) 94%,transparent)}
+.pill,.skip:focus{color:var(--page)!important}
+.pill:hover{background:var(--ink);opacity:.86}
+.ghost.live{color:var(--page)}
+.ghost.live:hover{background:var(--ink);opacity:.86}
+.ghost[aria-pressed=true]{color:var(--page)}
+.ghost.live[aria-pressed=true]{background:var(--page);color:var(--ink)}
+.switch button[aria-pressed=true]{background:var(--page)}
+.play{background:#fff;color:#0e0f11}
+.ttwrap iframe{background:var(--page)}
+.crop{background:var(--wash)}

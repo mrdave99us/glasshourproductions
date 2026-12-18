@@ -38,6 +38,26 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive, onTur
   const maxAniso = renderer.capabilities.getMaxAnisotropy()
   const devices = makeDevices(maxAniso)
 
+  const tiny = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })
+  // lights out (Paul, Dec 17: a dramatic change from light to dark): the room goes dark and the screens are the only light left
+  const glow = new THREE.PointLight(0xffffff, 0, 0, 1.6); scene.add(glow)
+  const DAY = [255, 255, 255], NIGHT = [8, 9, 11]
+  let dark = 0
+  function light() {
+    const k = 1 - dark
+    sun.intensity = 2.2 * k * k
+    scene.environmentIntensity = 0.88 * (0.05 + 0.95 * k * k)
+    shade.material.opacity = 0.2 * k
+    scene.fog.color.setRGB(...DAY.map((c, i) => (c + (NIGHT[i] - c) * dark) / 255), THREE.SRGBColorSpace)
+    glow.intensity = 0
+    if (dark <= 0.01) return
+    platter.updateMatrixWorld(true)
+    const s = stations[state.front], g = s.glow || [1, 1, 1], top = Math.max(0.25, ...g)
+    s.scr.getWorldPosition(glow.position); s.scr.getWorldDirection(tmp); glow.position.addScaledVector(tmp, 7)
+    glow.color.setRGB(g[0] / top, g[1] / top, g[2] / top, THREE.SRGBColorSpace)
+    glow.intensity = 520 * dark * dark * Math.max(0, Math.min(1, parts[state.front].x))
+  }
+
   // ---- screens are canvases, so a new capture can slide in the way a page scrolls
   const images = new Map()
   function image(src) {
@@ -67,6 +87,10 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive, onTur
     put(sc.at, dir * (1 - k) * h)
     g.restore()
     sc.tex.needsUpdate = true
+    if (view === 'd') {                          // remember the screen's overall colour: in the dark it is the light on the desk
+      tiny.drawImage(sc.c, 0, 0, 1, 1); const px = tiny.getImageData(0, 0, 1, 1).data
+      s.glow = [px[0] / 255, px[1] / 255, px[2] / 255]
+    }
     if (sliding && t >= 1) sc.t0 = -1
     return sliding && t < 1
   }
@@ -207,6 +231,7 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive, onTur
     }
     for (const s of stations) for (const k of ['d', 'p']) if (s.screen[k].t0 >= 0 && draw(s, k, now)) busy = true
     pose()
+    light()
     const live = aim()
     renderer.render(scene, camera)
     state.frames++
@@ -237,6 +262,7 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive, onTur
     draw(stations[index], view); wake()
   }
   // 'home' is the platter; 'd' or 'p' pushes the camera in on the laptop or the phone at the front
+  function setDark(d) { d = Math.max(0, Math.min(1, d)); if (Math.abs(d - dark) < 0.002) return; dark = d; state.dark = d; wake() }
   function setView(view) {
     if (view !== 'home' && state.view !== 'home' && view !== liveView) state.zoom = 0.3      // step back, then in on the other one
     if (view !== 'home') liveView = view
@@ -295,5 +321,5 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive, onTur
   resize(); pose()
   turnTo(0)                                    // arrive with one turn of the platter
 
-  return { state, turnTo, showFrame, setView, setMode, stations }
+  return { state, turnTo, showFrame, setView, setMode, setDark, stations }
 }

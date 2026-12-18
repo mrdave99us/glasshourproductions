@@ -216,6 +216,7 @@ if (!calm.matches) {
         liveFrame.classList.add('on')
       } })
     window.__tt = tt.state
+    tt.setDark(state.dark || 0)
     showSite(state.site, true, true)
   }).catch((err) => {
     console.warn('turntable not available, using the flat frames', err)
@@ -279,4 +280,19 @@ new ResizeObserver(() => placeInk(tt ? tt.state.angle : state.site * (Math.PI * 
     }
     requestAnimationFrame(sweep)
   })
+})()
+
+// ---- lights out: as the page is scrolled down from the turntable, the room goes dark and the screens become the only light.
+// A strip just below the first screen is watched as it rises into view; how much of it has arrived is how dark it is.
+;(() => {
+  const strip = document.createElement('div'); strip.className = 'dusk'; strip.setAttribute('aria-hidden', 'true'); document.body.append(strip)
+  const set = (p) => {
+    const t = Math.max(0, Math.min(1, (p - 0.12) / 0.7)), d = t * t * (3 - 2 * t)
+    document.documentElement.style.setProperty('--d', d.toFixed(3))
+    document.documentElement.classList.toggle('night', d > 0.5)
+    state.dark = d
+    tt?.setDark(d)
+  }
+  new IntersectionObserver(([e]) => set(e.boundingClientRect.top < 0 ? 1 : e.intersectionRatio),
+    { threshold: Array.from({ length: 101 }, (_, i) => i / 100) }).observe(strip)
 })()
