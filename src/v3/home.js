@@ -227,6 +227,7 @@ if (!calm.matches) {
         if (!rect) { liveFrame.classList.remove('on'); return }
         liveFrame.style.left = rect.left + 'px'; liveFrame.style.top = rect.top + 'px'
         liveFrame.style.transform = `scale(${rect.width / VIEW[key].w})`
+        liveFrame.style.borderRadius = key === 'p' ? '50px' : '12px'
         liveFrame.classList.add('on')
       } })
     window.__tt = tt.state

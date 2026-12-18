@@ -1,8 +1,8 @@
 // The turntable: six laptop and phone pairs standing on one round platter, in real 3D.
 // Choosing a site swings its station to the front; lids lift and phones turn to face you as they arrive.
 import * as THREE from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { makeDevices, LAPTOP_SCREEN, PHONE_SCREEN } from './devices.js'
 import { framePaths, stationAngle, stationStep, nearestStation, shortestTurn, wakeAt, lidAngle } from './sites.js'
 
 const R = 50                                 // platter radius to the middle of a station
@@ -23,6 +23,7 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
   scene.fog = new THREE.Fog(0xffffff, 100, 200)
   const pmrem = new THREE.PMREMGenerator(renderer)
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture
+  scene.environmentIntensity = 0.88
   const camera = new THREE.PerspectiveCamera(30, 1.6, 10, 600)
 
   const sun = new THREE.DirectionalLight(0xffffff, 2.2)
@@ -34,46 +35,8 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
   sun.shadow.radius = 7; sun.shadow.bias = -0.0004
   scene.add(sun, sun.target)
 
-  // ---- materials
-  const alu = new THREE.MeshStandardMaterial({ color: 0xc9ccd2, metalness: 1, roughness: 0.34 })
-  const glass = new THREE.MeshBasicMaterial({ color: 0x0a0a0c })      // the black surround of a screen: it must stay black in any light
-  const titan = new THREE.MeshStandardMaterial({ color: 0x2b2d31, metalness: 1, roughness: 0.3 })
-  const rubber = new THREE.MeshStandardMaterial({ color: 0x1b1c1f, metalness: 0, roughness: 0.8 })
   const maxAniso = renderer.capabilities.getMaxAnisotropy()
-
-  // the top of the laptop base: the well, the rows of caps and the trackpad, drawn once
-  function deckTexture() {
-    const c = document.createElement('canvas'); c.width = 1280; c.height = 880
-    const g = c.getContext('2d')
-    g.fillStyle = '#c6c9ce'; g.fillRect(0, 0, c.width, c.height)
-    const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fill() }
-    g.fillStyle = '#17181b'; rr(92, 70, 1096, 420, 14)
-    const rows = [14, 14, 14, 13, 12], ch = 62, gap = 10
-    rows.forEach((caps, r) => {
-      const cw = (1076 - gap * (caps - 1)) / caps
-      for (let k = 0; k < caps; k++) { g.fillStyle = '#26282c'; rr(102 + k * (cw + gap), 80 + r * (ch + gap), cw, ch, 9) }
-    })
-    g.fillStyle = '#26282c'
-    let x = 102
-    for (const w of [80, 80, 80, 96, 410, 96, 80]) { rr(x, 80 + 5 * (ch + gap), w, ch - 14, 9); x += w + gap }
-    g.fillStyle = '#bfc2c8'; rr(430, 540, 420, 280, 16)
-    g.strokeStyle = 'rgba(0,0,0,.14)'; g.lineWidth = 2; g.beginPath(); g.roundRect(430, 540, 420, 280, 16); g.stroke()
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso
-    return t
-  }
-  const deck = new THREE.MeshStandardMaterial({ map: deckTexture(), metalness: 0.75, roughness: 0.42 })
-
-  // ---- shared shapes
-  const baseGeo = new RoundedBoxGeometry(32, 1.1, 22, 4, 0.5)
-  const lidGeo = new RoundedBoxGeometry(32, 0.45, 21.6, 4, 0.22)
-  const deckGeo = new THREE.PlaneGeometry(31.2, 21.2)
-  const bezelGeo = new THREE.PlaneGeometry(31.3, 20.9)
-  const screenGeo = new THREE.PlaneGeometry(30.2, 18.875)
-  const phoneGeo = new RoundedBoxGeometry(7.4, 15.3, 0.82, 5, 0.4)
-  const phoneGlassGeo = new THREE.PlaneGeometry(7.0, 14.9)
-  const phoneScreenGeo = new THREE.PlaneGeometry(6.62, 14.33)
-  const dockGeo = new RoundedBoxGeometry(8.6, 0.44, 5.4, 3, 0.2)
-  const lensGeo = new THREE.CylinderGeometry(0.72, 0.72, 0.16, 28)
+  const devices = makeDevices(maxAniso)
 
   // ---- screens are canvases, so a new capture can slide in the way a page scrolls
   const images = new Map()
@@ -97,7 +60,7 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
     const sliding = sc.t0 >= 0, t = sliding ? Math.min(1, (now - sc.t0) / 460) : 1, k = ease(t)
     const dir = Math.sign(sc.at - sc.from) || 1
     g.save()
-    if (view === 'p') { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.beginPath(); g.roundRect(0, 0, w, h, 34); g.clip() }
+    g.fillStyle = '#08080a'; g.fillRect(0, 0, w, h); g.beginPath(); g.roundRect(0, 0, w, h, view === 'p' ? 50 : 12); g.clip()      // real screens have round corners
     g.fillStyle = '#101114'; g.fillRect(0, 0, w, h)
     const put = (i, y) => { const rec = image(s.paths[view][i]); if (rec.ready) g.drawImage(rec.im, 0, y, w, h) }
     if (t < 1) put(sc.from, -dir * k * h)
@@ -124,26 +87,10 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
       paths: { d: framePaths(site.slug, 'd', counts[site.slug].d), p: framePaths(site.slug, 'p', counts[site.slug].p) },
       uses(view, src) { const sc = this.screen[view]; return this.paths[view][sc.at] === src || this.paths[view][sc.from] === src } }
 
-    const laptop = new THREE.Group(); laptop.position.set(-5.5, 0, -1); laptop.rotation.y = 0.06
-    const base = new THREE.Mesh(baseGeo, alu); base.position.y = 0.55; base.castShadow = true
-    const keys = new THREE.Mesh(deckGeo, deck); keys.rotation.x = -Math.PI / 2; keys.position.y = 1.13
-    const lid = new THREE.Group(); lid.position.set(0, 1.12, -10.8)
-    const shell = new THREE.Mesh(lidGeo, alu); shell.position.set(0, 0.225, 10.8); shell.castShadow = true
-    const bezel = new THREE.Mesh(bezelGeo, glass); bezel.rotation.x = Math.PI / 2; bezel.position.set(0, -0.03, 10.8)
-    const scr = new THREE.Mesh(screenGeo, s.screen.d.mat); scr.rotation.x = Math.PI / 2; scr.position.set(0, -0.055, 11.1)
-    lid.add(shell, bezel, scr); laptop.add(base, keys, lid)
-
-    const phone = new THREE.Group(); phone.position.set(17.4, 0, 5.5); phone.rotation.y = -0.2
-    const dock = new THREE.Mesh(dockGeo, alu); dock.position.set(0, 0.22, -1.1); dock.castShadow = true
-    const lean = new THREE.Group(); lean.position.set(0, 0.44, 0); phone.add(dock, lean)
-    const body = new THREE.Mesh(phoneGeo, titan); body.position.y = 7.65; body.castShadow = true
-    const pg = new THREE.Mesh(phoneGlassGeo, glass); pg.position.set(0, 7.65, 0.43)
-    const ps = new THREE.Mesh(phoneScreenGeo, s.screen.p.mat); ps.position.set(0, 7.65, 0.455)
-    const back = new THREE.Mesh(phoneGlassGeo, rubber); back.rotation.y = Math.PI; back.position.set(0, 7.65, -0.43)
-    const lens = new THREE.Mesh(lensGeo, glass); lens.rotation.x = Math.PI / 2; lens.position.set(-1.9, 13.2, -0.5)
-    const lens2 = lens.clone(); lens2.position.set(-1.9, 11.3, -0.5)
-    lean.add(body, pg, ps, back, lens, lens2)
-
+    const lap = devices.laptop(s.screen.d.mat), ph = devices.phone(s.screen.p.mat)
+    const laptop = lap.group, phone = ph.group, { lid, scr } = lap, { lean, ps } = ph
+    laptop.position.set(-5.5, 0, -1); laptop.rotation.y = 0.06
+    phone.position.set(17.4, 0, 5.5); phone.rotation.y = -0.2
     g.add(laptop, phone); platter.add(g)
     Object.assign(s, { lid, phone, lean, scr, ps })
     return s
@@ -183,7 +130,7 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
     // the live view: square on to the screen at the front, close enough for it to fill the picture
     platter.updateMatrixWorld(true)
     const s = stations[state.front], mesh = liveView === 'd' ? s.scr : s.ps
-    const [sw, sh] = liveView === 'd' ? [30.2, 18.875] : [6.62, 14.33]
+    const [sw, sh] = liveView === 'd' ? LAPTOP_SCREEN : PHONE_SCREEN
     mesh.getWorldPosition(c0); mesh.getWorldDirection(nrm)
     right.setFromMatrixColumn(mesh.matrixWorld, 0).normalize(); up.setFromMatrixColumn(mesh.matrixWorld, 1).normalize()
     const d = Math.max(sh / 2 / (HALF * 0.9), sw / 2 / (HALF * camera.aspect * 0.92))
