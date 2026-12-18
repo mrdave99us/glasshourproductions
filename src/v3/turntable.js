@@ -92,20 +92,29 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
     laptop.position.set(-5.5, 0, -1); laptop.rotation.y = 0.06
     phone.position.set(17.4, 0, 5.5); phone.rotation.y = -0.2
     g.add(laptop, phone); platter.add(g)
-    Object.assign(s, { lid, phone, lean, scr, ps })
+    Object.assign(s, { lid, laptop, phone, lean, scr, ps })
     return s
   })
   stations.forEach((s) => { draw(s, 'd'); draw(s, 'p') })
 
   // ---- motion: the platter's angle rides a spring (push off, slight overshoot, settle),
   // and every lid and phone rides a softer spring of its own, so they open a beat after arriving.
-  const state = { angle: -step, target: 0, front: 0, turning: true, dragging: false, frames: 0, view: 'home', zoom: 0 }
+  const state = { angle: -step, target: 0, front: 0, turning: true, dragging: false, frames: 0, view: 'home', zoom: 0, mode: 'spin', phase: 'rest' }
   const K = 21, C = 6.3, LK = 34, LC = 7.6
   const parts = stations.map(() => ({ x: 0, v: 0 }))
   const home = { wide: 80, close: 60, rest: 0 }      // pulled back while it turns, pushed in once a site has landed
   const pa = new THREE.Vector3(), pb = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion()
   const c0 = new THREE.Vector3(), nrm = new THREE.Vector3(), up = new THREE.Vector3(), right = new THREE.Vector3(), tmp = new THREE.Vector3()
   const HALF = Math.tan(THREE.MathUtils.degToRad(15))
+  // the other way to change sites ('drop'): the pair sinks into the floor and the next one falls in from above
+  const drop = { t0: 0, shown: 0, l: { y: 0, v: 0, hit: true }, p: { y: 0, v: 0, hit: true } }
+  const floor = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02)]
+  const fall = (o, dt) => {
+    if (o.hit && o.v === 0) return false
+    o.v -= 300 * dt; o.y += o.v * dt
+    if (o.y <= 0) { o.y = 0; o.hit = true; o.v = Math.abs(o.v) > 28 ? -o.v * 0.2 : 0 }
+    return true
+  }
   let vel = 0, raf = 0, visible = true, last = 0, zoomT0 = -1, zoomFrom = 0, zoomTo = 0, liveView = 'd', rectSent = false
 
   function pose() {
@@ -114,6 +123,10 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
       const w = Math.max(0, Math.min(1.15, parts[i].x))
       s.lid.rotation.x = -lidAngle(w)
       s.lean.rotation.x = -(0.2 + (1 - w) * 1.05)
+      const mine = state.mode === 'drop' && i === drop.shown
+      s.g.visible = state.mode === 'spin' || mine
+      s.laptop.position.y = mine ? drop.l.y : 0
+      s.phone.position.y = mine ? drop.p.y : 0
     })
   }
 
@@ -124,7 +137,7 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
     const r = home.rest * home.rest * (3 - 2 * home.rest), dist = home.wide + (home.close - home.wide) * r
     camera.position.set(drift, 9 + dist * 0.22, R + dist + Math.abs(vel) * 2.2)
     camera.lookAt(drift * 0.35, 7.4 + 1.9 * r, R)
-    scene.fog.near = dist + 6; scene.fog.far = dist + 112
+    scene.fog.near = dist + 2; scene.fog.far = dist + 96 - 44 * r      // the waiting ones fade back further once a site has landed
     if (state.zoom <= 0) return null
     pa.copy(camera.position); qa.copy(camera.quaternion)
     // the live view: square on to the screen at the front, close enough for it to fill the picture
@@ -152,16 +165,38 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
     const dt = last ? Math.min(0.034, (now - last) / 1000) : 0.016
     last = now
     let busy = false
-    if (!state.dragging) {
-      for (let k = 0; k < 2; k++) { vel += ((state.target - state.angle) * K - vel * C) * (dt / 2); state.angle += vel * (dt / 2) }
-      if (Math.abs(state.target - state.angle) < 0.0004 && Math.abs(vel) < 0.003) { state.angle = state.target; vel = 0; state.turning = false } else busy = true
-    }
-    stations.forEach((s, i) => {
-      const p = parts[i], goal = Math.pow(wakeAt(state.angle, i, n), 2.6)
+    let landed = 0
+    if (state.mode === 'drop') {
+      const el = (now - drop.t0) / 1000
+      if (state.phase === 'sink') {
+        const dip = (t) => { const k = Math.max(0, Math.min(1, t)); return -46 * k * k * k }
+        drop.l.y = dip(el / 0.55); drop.p.y = dip((el - 0.12) / 0.55)
+        if (el >= 0.7) {                                     // gone: bring the next pair in, high above
+          state.angle = state.target; vel = 0; drop.shown = state.front; parts[drop.shown].x = 0; parts[drop.shown].v = 0
+          Object.assign(drop.l, { y: 58, v: -30, hit: false }); Object.assign(drop.p, { y: 58, v: -30, hit: false })
+          state.phase = 'fall'; drop.t0 = now
+        }
+        busy = true
+      } else if (state.phase === 'fall') {
+        const a = fall(drop.l, dt), b = el > 0.16 ? fall(drop.p, dt) : true
+        if (a || b) busy = true; else { state.phase = 'rest'; state.turning = false }
+      }
+      landed = state.phase === 'rest' ? 1 : 0
+      const p = parts[drop.shown], goal = state.phase !== 'sink' && drop.l.hit ? 1 : 0
       p.v += ((goal - p.x) * LK - p.v * LC) * dt; p.x += p.v * dt
       if (Math.abs(goal - p.x) > 0.0006 || Math.abs(p.v) > 0.004) busy = true; else { p.x = goal; p.v = 0 }
-    })
-    const landed = !state.dragging && Math.abs(state.target - state.angle) < 0.03 && Math.abs(vel) < 0.08 ? 1 : 0
+    } else {
+      if (!state.dragging) {
+        for (let k = 0; k < 2; k++) { vel += ((state.target - state.angle) * K - vel * C) * (dt / 2); state.angle += vel * (dt / 2) }
+        if (Math.abs(state.target - state.angle) < 0.0004 && Math.abs(vel) < 0.003) { state.angle = state.target; vel = 0; state.turning = false } else busy = true
+      }
+      stations.forEach((s, i) => {
+        const p = parts[i], goal = Math.pow(wakeAt(state.angle, i, n), 2.6)
+        p.v += ((goal - p.x) * LK - p.v * LC) * dt; p.x += p.v * dt
+        if (Math.abs(goal - p.x) > 0.0006 || Math.abs(p.v) > 0.004) busy = true; else { p.x = goal; p.v = 0 }
+      })
+      landed = !state.dragging && Math.abs(state.target - state.angle) < 0.03 && Math.abs(vel) < 0.08 ? 1 : 0
+    }
     home.rest += (landed - home.rest) * Math.min(1, dt * (landed ? 2.6 : 5))
     if (Math.abs(landed - home.rest) > 0.002) busy = true; else home.rest = landed
     if (zoomT0 >= 0) {
@@ -182,6 +217,14 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
 
   function turnTo(index) {
     state.front = index; state.target = shortestTurn(state.angle, index, n); state.turning = true
+    if (state.mode === 'drop' && (index !== drop.shown || state.phase !== 'rest') && state.phase !== 'sink') { state.phase = 'sink'; drop.t0 = performance.now() }
+    wake()
+  }
+  // 'spin' is the turntable; 'drop' sinks the pair into the floor and lets the next fall in from above
+  function setMode(mode) {
+    state.mode = mode; state.phase = 'rest'; state.angle = state.target; vel = 0
+    drop.shown = state.front; Object.assign(drop.l, { y: 0, v: 0, hit: true }); Object.assign(drop.p, { y: 0, v: 0, hit: true })
+    renderer.clippingPlanes = mode === 'drop' ? floor : []
     wake()
   }
   function showFrame(index, view, i, instant = false) {
@@ -203,7 +246,7 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
   // ---- grab the platter and spin it
   let drag = null
   canvas.addEventListener('pointerdown', (e) => {
-    if (state.view !== 'home') return
+    if (state.view !== 'home' || state.mode !== 'spin') return
     drag = { x: e.clientX, a: state.angle, moved: 0, lastA: state.angle, lastT: e.timeStamp }
     try { canvas.setPointerCapture(e.pointerId) } catch { /* a pointer that is already gone */ }
   })
@@ -250,5 +293,5 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
   resize(); pose()
   turnTo(0)                                    // arrive with one turn of the platter
 
-  return { state, turnTo, showFrame, setView, stations }
+  return { state, turnTo, showFrame, setView, setMode, stations }
 }

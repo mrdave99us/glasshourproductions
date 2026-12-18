@@ -81,7 +81,7 @@ export function makeDevices(aniso) {
   const deck = new THREE.MeshStandardMaterial({ map: deckTexture(aniso), metalness: 0.7, roughness: 0.46 })
   const black = new THREE.MeshBasicMaterial({ color: 0x08080a })                 // screen surrounds stay black in any light
   const dark = new THREE.MeshStandardMaterial({ color: 0x17181b, metalness: 0.2, roughness: 0.6 })
-  const mirror = new THREE.MeshStandardMaterial({ color: 0xf2f3f5, metalness: 1, roughness: 0.06 })
+  const mirror = new THREE.MeshStandardMaterial({ color: 0x3a3c41, metalness: 1, roughness: 0.12 })        // the lid mark: dark chrome, so it shows on the silver
   const titanium = new THREE.MeshStandardMaterial({ color: 0x9a9b9e, metalness: 1, roughness: 0.36 })
   const frost = new THREE.MeshStandardMaterial({ color: 0xc3c4c7, metalness: 0.15, roughness: 0.58 })
   const lensGlass = new THREE.MeshStandardMaterial({ color: 0x06070a, metalness: 0.6, roughness: 0.05 })
@@ -98,7 +98,7 @@ export function makeDevices(aniso) {
     foot: new THREE.CylinderGeometry(0.55, 0.55, FOOT, 18),
     port: new THREE.BoxGeometry(0.06, 0.3, 0.95),
     dot: new THREE.CircleGeometry(0.13, 16),
-    logo: new THREE.ShapeGeometry((() => { const s = new THREE.Shape(); s.moveTo(-1.6, 2.4); s.lineTo(1.6, 2.4); s.lineTo(0, 0.12); s.closePath(); const b = new THREE.Shape(); b.moveTo(0, -0.12); b.lineTo(1.6, -2.4); b.lineTo(-1.6, -2.4); b.closePath(); return [s, b] })()),
+    logo: new THREE.ShapeGeometry((() => { const s = new THREE.Shape(); s.moveTo(-2.3, 3.4); s.lineTo(2.3, 3.4); s.lineTo(0, 0.16); s.closePath(); const b = new THREE.Shape(); b.moveTo(0, -0.16); b.lineTo(2.3, -3.4); b.lineTo(-2.3, -3.4); b.closePath(); return [s, b] })()),
     phone: slab(7.15, 14.7, 0.8, 1.18, 0.11),
     phoneGlass: panel(6.93, 14.48, 1.08),
     phoneScreen: panel(...PHONE_SCREEN, 0.85),               // rounded, so no corner pokes past the body

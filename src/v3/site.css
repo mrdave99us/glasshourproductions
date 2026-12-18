@@ -241,3 +241,8 @@ h2{margin:0;font:300 clamp(34px,4.6vw,68px)/1.02 var(--display);letter-spacing:-
 .hero h1{font-size:clamp(34px,4vw,66px)}
 .hero p{margin-top:10px;font-size:clamp(15px,1.1vw,18px)}
 .three.stagewrap{margin-top:0}
+
+/* the switch between the two ways of changing sites (only when the 3D view is running) */
+.switch.move{display:none}
+.three .switch.move{display:flex}
+.live .switch.move{display:none}

@@ -1,0 +1,13 @@
+void (async () => {
+  const L = (window.__L = []), wait = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (id) => document.getElementById(id)
+  const snap = (label) => L.push({ label, mode: __tt.mode, phase: __tt.phase, front: __tt.front, turning: __tt.turning, site: __v3.site, count: $('count').textContent, frames: __tt.frames })
+  await wait(2400); snap('turntable at rest')
+  document.querySelector('#moveswitch [data-move=drop]').click(); await wait(500); snap('drop mode on')
+  document.querySelectorAll('#picker button')[2].click(); await wait(350); snap('sinking'); await wait(700); snap('falling'); await wait(2200); snap('Blue Raven landed')
+  const f0 = __tt.frames; await wait(900); L.push({ label: 'idle draws nothing', extra: __tt.frames - f0 })
+  $('next').click(); await wait(800); snap('next screen in drop mode')
+  $('livebtn').click(); await wait(2200); const f = document.querySelector('#ttwrap iframe'); L.push({ label: 'live in drop mode', on: f && f.classList.contains('on'), w: f && Math.round(f.getBoundingClientRect().width) })
+  $('livebtn').click(); await wait(1400)
+  document.querySelector('#moveswitch [data-move=spin]').click(); await wait(600); snap('back to turntable')
+  document.querySelectorAll('#picker button')[3].click(); await wait(2600); snap('turntable turns to Wide Awake')
+})()
