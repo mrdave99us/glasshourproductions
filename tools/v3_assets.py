@@ -18,9 +18,10 @@ for s in SITES:
     for view, key, width in (("desk", "d", 1280), ("phone", "p", 390)):
         files = sorted(glob.glob(os.path.join(SRC, s, f"{view}_*.jpg")))
         ims = [Image.open(f).convert("RGB") for f in files]
-        if s == "blueraven":   # the opening capture caught the logo intro; use the one taken after it
+        if s == "blueraven":   # the opening capture caught the logo intro. Paul, Dec 17: show the first picture AFTER
+            # the intro ("America's Number One Tribute Agency"), not a later roster slide. _br0 shot 2 is that moment.
             late = sorted(glob.glob(os.path.join(SRC, "_br0", f"{view}_*.jpg")))
-            if late: ims[0] = Image.open(late[-1]).convert("RGB")
+            if len(late) > 2: ims[0] = Image.open(late[2]).convert("RGB")
         if s == "pinball": ims = ims[-1:]
         keep = []
         for im in ims:
