@@ -5,7 +5,7 @@
 export const SITES = [
   { slug: 'hollywoodnights', name: 'Hollywood Nights', kind: 'Bob Seger tribute',
     line: 'A show day told by the clock, from load-in and line check to the encore.',
-    url: 'https://www.hollywoodnightsband.com/', host: 'hollywoodnightsband.com', live: false },
+    url: 'https://www.hollywoodnightsband.com/', host: 'hollywoodnightsband.com', live: true },
   { slug: 'mmd', name: 'Magical Mystery Doors', kind: 'Touring show',
     line: 'Three doors, three shows. Tour dates, film and the band behind them.',
     url: 'https://magicalmysterydoors.com/', host: 'magicalmysterydoors.com', live: false },
@@ -20,7 +20,7 @@ export const SITES = [
     url: 'https://lipband.com/', host: 'lipband.com', live: true },
   { slug: 'gogogadjet', name: 'Go Go Gadjet', kind: 'Event band',
     line: 'Shows, video and private events for a band with a full production.',
-    url: 'https://gogogadjet.com/', host: 'gogogadjet.com', live: false },
+    url: 'https://gogogadjet.com/', host: 'gogogadjet.com', live: true },
 ]
 
 export const PINBALL = {
