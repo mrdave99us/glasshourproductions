@@ -140,7 +140,9 @@ $('livebtn').addEventListener('click', () => setLive(state.mode !== 'live'))
 
 // ---- choosing a site
 let swapTimer = 0
+let turns = 0, ink = null
 function showSite(i, instant = false, turned = false) {
+  if (i !== state.site) document.querySelector('.mark svg').style.transform = `rotate(${++turns * 180}deg)`      // the hourglass turns over with every change
   state.site = i
   if (tt && !turned) tt.turnTo(i)
   ;[...picker.children].forEach((b, n) => b.setAttribute('aria-selected', String(n === i)))
@@ -152,6 +154,8 @@ function showSite(i, instant = false, turned = false) {
     $('visit').textContent = `Visit ${site().host}`
     $('livebtn').hidden = !site().live
     $('caption').innerHTML = `<b>${site().kind}</b>${site().line}`
+    const cw = $('caption').parentElement; cw.classList.remove('fresh'); void cw.offsetWidth; cw.classList.add('fresh')
+    if (!tt) placeInk(i * (Math.PI * 2 / SITES.length))
     stage.classList.remove('swap')
     paint()
   }
@@ -220,7 +224,7 @@ showSite(0, true)
 if (!calm.matches) {
   wrap.classList.add('three')
   import('./turntable.js').then(({ createTurntable }) => {
-    tt = createTurntable($('tt'), { sites: SITES, counts, onSelect: (i) => showSite(i, true, true),
+    tt = createTurntable($('tt'), { sites: SITES, counts, onSelect: (i) => showSite(i, true, true), onTurn: placeInk,
       // the camera has settled square on to a screen: lay the real site exactly over it
       onLive: (rect, key) => {
         if (!liveFrame || liveFrame.dataset.key !== key) return
@@ -238,3 +242,60 @@ if (!calm.matches) {
     wrap.classList.remove('three')
   })
 }
+
+// ---- one underline for the six names. It rides the platter's own angle, so it glides, overshoots and settles with it.
+ink = document.createElement('span'); ink.className = 'ink'; ink.setAttribute('aria-hidden', 'true'); picker.append(ink)
+function placeInk(angle) {
+  if (!ink) return
+  const n = SITES.length, f = (((angle / (Math.PI * 2 / n)) % n) + n) % n
+  const a = picker.children[Math.floor(f) % n], b = picker.children[(Math.floor(f) + 1) % n], t = f - Math.floor(f)
+  const x = a.offsetLeft + (b.offsetLeft - a.offsetLeft) * t, w = a.offsetWidth + (b.offsetWidth - a.offsetWidth) * t
+  ink.style.transform = `translateX(${x}px) scaleX(${w})`
+  ink.style.top = a.offsetTop + a.offsetHeight - 1 + 'px'
+}
+placeInk(0)
+new ResizeObserver(() => placeInk(tt ? tt.state.angle : state.site * (Math.PI * 2 / SITES.length))).observe(picker)
+
+// ---- the headline is built to be explored too: its letters swell toward the pointer
+;(() => {
+  const h1 = document.querySelector('.hero h1')
+  if (calm.matches || !h1) return
+  h1.setAttribute('aria-label', h1.textContent.replace(/\s+/g, ' ').trim())
+  const chars = []
+  for (const node of [...h1.childNodes]) {
+    if (node.nodeType !== 3) continue
+    const frag = document.createDocumentFragment()
+    for (const part of node.textContent.split(/(\s+)/)) {
+      if (!part.trim()) { frag.append(part ? ' ' : ''); continue }
+      const word = document.createElement('span'); word.className = 'word'; word.setAttribute('aria-hidden', 'true')
+      for (const ch of part) { const c = document.createElement('span'); c.className = 'ch'; c.textContent = ch; word.append(c); chars.push(c) }
+      frag.append(word)
+    }
+    node.replaceWith(frag)
+  }
+  let spots = [], px = -9999, py = -9999, queued = false
+  const measure = () => { spots = chars.map((c) => { const r = c.getBoundingClientRect(); return [r.left + r.width / 2 + scrollX, r.top + r.height / 2 + scrollY] }) }
+  const paint = () => {
+    queued = false
+    chars.forEach((c, i) => {
+      const d = Math.hypot(spots[i][0] - px, spots[i][1] - py), k = Math.max(0, 1 - d / 170)
+      c.style.setProperty('--w', Math.round(300 + 330 * k * k))
+    })
+  }
+  const at = (x, y) => { px = x; py = y; if (!queued) { queued = true; requestAnimationFrame(paint) } }
+  addEventListener('pointermove', (e) => at(e.pageX, e.pageY), { passive: true })
+  document.documentElement.addEventListener('pointerleave', () => at(-9999, -9999))
+  new ResizeObserver(measure).observe(h1)
+  document.fonts.ready.then(() => {
+    measure()
+    // one swell across the line on arrival, so people learn it is alive
+    const r = h1.getBoundingClientRect(), t0 = performance.now()
+    const sweep = (now) => {
+      const t = (now - t0 - 500) / 1300
+      if (t > 1.15) return at(-9999, -9999)
+      if (t >= 0) at(r.left + scrollX - 120 + (r.width + 240) * t, r.top + scrollY + r.height / 2)
+      requestAnimationFrame(sweep)
+    }
+    requestAnimationFrame(sweep)
+  })
+})()

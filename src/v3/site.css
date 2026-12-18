@@ -266,3 +266,21 @@ h2{margin:0;font:300 clamp(34px,4.6vw,68px)/1.02 var(--display);letter-spacing:-
 @media (min-width:2200px){.three:not(.live) .capwrap .caption,.capwrap .textlink{font-size:19px}}
 
 .hero p{max-width:74ch;text-wrap:balance}
+
+/* ---- small moments of play in the top section (Paul, Dec 17: fun and interesting, still simple and clean) */
+.hero h1 .word{display:inline-block;white-space:nowrap}
+.hero h1 .ch{display:inline-block;font-variation-settings:'wght' var(--w,300);transition:font-variation-settings .45s var(--ease)}
+.mark svg{transition:transform .9s var(--ease)}
+.picker{position:relative;top:auto}
+.picker .ink{position:absolute;left:0;width:1px;height:1.5px;background:var(--ink);transform-origin:0 50%;pointer-events:none}
+.picker button[aria-selected=true]{box-shadow:none}
+.picker button .n{transition:letter-spacing .35s var(--ease),color .25s}
+.picker button:hover .n{letter-spacing:.02em}
+.capwrap.fresh .caption,.capwrap.fresh .textlink{animation:label .6s var(--ease) both}
+.capwrap.fresh .textlink{animation-delay:.08s}
+@keyframes label{from{opacity:0;transform:translateY(8px)}}
+.pill{position:relative;overflow:hidden}
+.round:not(:disabled):hover svg{transform:translateY(2px)}
+#prev:not(:disabled):hover svg{transform:translateY(-2px)}
+.round svg{transition:transform .25s var(--ease)}
+@media (prefers-reduced-motion:reduce){.capwrap.fresh .caption,.capwrap.fresh .textlink{animation:none}}

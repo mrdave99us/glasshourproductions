@@ -9,7 +9,7 @@ const R = 50                                 // platter radius to the middle of 
 const SIZE = { d: [1280, 800], p: [390, 844] }
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
-export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
+export function createTurntable(canvas, { sites, counts, onSelect, onLive, onTurn }) {
   const n = sites.length, step = stationStep(n)
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2))
@@ -210,6 +210,7 @@ export function createTurntable(canvas, { sites, counts, onSelect, onLive }) {
     const live = aim()
     renderer.render(scene, camera)
     state.frames++
+    onTurn?.(state.angle)
     if (live && state.zoom >= 0.999 && !busy) { onLive?.(screenRect(live), liveView); rectSent = true }
     else if (rectSent) { onLive?.(null, liveView); rectSent = false }
     if ((busy || state.dragging) && visible) wake(); else last = 0
