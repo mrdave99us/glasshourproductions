@@ -1,0 +1,11 @@
+(async () => {
+  const L = (window.__L = []), wait = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (id) => document.getElementById(id)
+  const t0 = performance.now(), T = () => Math.round(performance.now() - t0)
+  await wait(2000)
+  document.querySelectorAll('#picker button')[window.__pick ?? 5].click(); await wait(2800)
+  $('livebtn').click(); await wait(300)
+  document.querySelector('#deviceswitch [data-device=p]').click(); L.push('phone asked ' + T())
+  const f = document.querySelector('#ttwrap iframe'); f.addEventListener('load', () => L.push('iframe load ' + T()))
+  const iv = setInterval(() => { const g = document.querySelector('#ttwrap iframe'); if (g && g.classList.contains('on')) { L.push('frame shown ' + T()); clearInterval(iv) } }, 50)
+  await wait(window.__w || 0)
+})()

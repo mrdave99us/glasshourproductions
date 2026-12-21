@@ -1,0 +1,458 @@
+/* Glass Hour V3. White page, monochrome, the client work supplies the colour.
+   Shape rule: controls are pills, pictures and panels are 14px, devices have their own radii.
+   Layers: page 0, sticky bar 10, dialog (top layer). */
+@import '@fontsource-variable/outfit';
+@import '@fontsource-variable/geist';
+
+:root{
+  --ink:#0e0f11; --mute:#5d6168; --faint:#8b9098; --line:#e6e7ea; --wash:#f5f6f7; --page:#fff;
+  --display:'Outfit Variable',system-ui,sans-serif; --text:'Geist Variable',system-ui,sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:400 17px/1.55 var(--text);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;background:var(--ink);color:#fff;padding:10px 14px;border-radius:999px;z-index:20}
+.wrap{max-width:1400px;margin:0 auto;padding-inline:clamp(20px,4vw,56px)}
+
+/* bar */
+.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;height:68px;
+  padding-inline:clamp(20px,4vw,56px);background:rgba(255,255,255,.94);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none;font:400 15px/1 var(--display);letter-spacing:.34em;text-transform:uppercase}
+.mark svg{width:13px;height:17px}
+.menu{display:flex;align-items:center;gap:clamp(14px,2.4vw,34px);font-size:15px}
+.menu a{text-decoration:none;color:var(--mute);transition:color .2s}
+.menu a:hover{color:var(--ink)}
+.pill{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 20px;border-radius:999px;background:var(--ink);color:#fff!important;
+  font-weight:500;font-size:15px;text-decoration:none;white-space:nowrap;transition:transform .2s var(--ease),background .2s}
+.pill:hover{background:#2a2c31}.pill:active{transform:scale(.97)}
+.pill.big{height:56px;padding:0 30px;font-size:17px}
+
+/* hero */
+.hero{padding-top:clamp(40px,7vh,88px);padding-bottom:clamp(28px,5vh,56px)}
+.hero h1{margin:0;font:300 clamp(44px,7.2vw,112px)/.98 var(--display);letter-spacing:-.035em}
+.hero p{margin:22px 0 0;max-width:46ch;color:var(--mute);font-size:clamp(17px,1.35vw,20px)}
+
+/* work */
+.work{display:grid;grid-template-columns:minmax(250px,330px) minmax(0,1fr);gap:clamp(24px,4vw,72px);align-items:start;padding-bottom:clamp(72px,12vh,150px)}
+.picker{display:flex;flex-direction:column;position:sticky;top:96px}
+.picker button{display:block;width:100%;text-align:left;padding:14px 0;border-top:1px solid var(--line);color:var(--faint);transition:color .25s}
+.picker button:last-child{border-bottom:1px solid var(--line)}
+.picker button:hover{color:var(--mute)}
+.picker button[aria-selected=true]{color:var(--ink)}
+.picker .n{display:block;font:300 clamp(24px,2.3vw,36px)/1.1 var(--display);letter-spacing:-.02em}
+.picker .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.picker button[aria-selected=true] .more{grid-template-rows:1fr}
+.picker .more>span{overflow:hidden;font-size:15px;line-height:1.45;color:var(--mute)}
+.picker .more b{display:block;margin-top:8px;font:500 12px/1.3 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.picker .more i{display:block;font-style:normal;margin:4px 0 2px}
+
+.stagewrap{min-width:0}
+.stage{position:relative;padding:0 9% 4% 0;outline-offset:8px;transition:opacity .3s}
+.stage.swap{opacity:0}
+
+/* the drawn monitor: a plain dark display on a light stand */
+.monitor{position:relative;filter:drop-shadow(0 30px 40px rgba(20,24,32,.16))}
+.monitor>.screen{aspect-ratio:1440/900;border:clamp(7px,1vw,14px) solid #101114;border-bottom-width:0;border-radius:clamp(10px,1.3vw,18px) clamp(10px,1.3vw,18px) 0 0;background:#101114}
+.chin{height:clamp(22px,4.4vw,58px);background:linear-gradient(#dfe1e5,#cfd2d7);border-radius:0 0 clamp(10px,1.3vw,18px) clamp(10px,1.3vw,18px)}
+.neck{width:20%;height:clamp(26px,6.6vw,92px);margin:0 auto;background:linear-gradient(90deg,#c3c6cc,#e4e6e9 45%,#c9ccd1);clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}
+.foot{width:30%;height:clamp(5px,.8vw,10px);margin:0 auto;background:#cdd0d5;border-radius:3px 3px 8px 8px}
+
+/* the drawn phone, standing in front of the monitor */
+.phone{position:absolute;right:0;bottom:0;width:21%;padding:1.1%;background:#101114;border-radius:13% / 6.2%;
+  box-shadow:0 0 0 1px #3a3c42 inset,0 28px 44px rgba(20,24,32,.3)}
+.phone>.screen{aspect-ratio:390/844;border-radius:10.5% / 5%;background:#101114}
+
+.screen{position:relative;overflow:hidden}
+.reel{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:auto;-webkit-overflow-scrolling:touch}
+.reel::-webkit-scrollbar{display:none}
+.reel img{width:100%;height:100%;object-fit:cover;object-position:top;scroll-snap-align:start;scroll-snap-stop:always;background:#16171a}
+.screen iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff}
+.stage[data-mode=live] .reel{display:none}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px;margin-top:clamp(18px,2.4vw,30px);padding-right:9%}
+.steps{display:flex;align-items:center;gap:8px}
+.round{display:grid;place-items:center;width:42px;height:42px;border-radius:999px;border:1px solid var(--line);transition:border-color .2s,transform .2s var(--ease)}
+.round svg{width:16px;height:16px}
+.round:hover{border-color:var(--ink)}.round:active{transform:scale(.94)}
+.round:disabled{opacity:.3;cursor:default;border-color:var(--line)}
+.count{margin-left:8px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.ghost{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line);font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap;transition:border-color .2s,background .2s,color .2s}
+.ghost:hover{border-color:var(--ink)}
+.ghost[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.switch{display:none;padding:3px;border-radius:999px;background:var(--wash)}
+.switch button{height:36px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:500;color:var(--mute)}
+.switch button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,24,32,.14)}
+
+/* novelties */
+.novel{padding-block:clamp(64px,10vh,130px);border-top:1px solid var(--line)}
+h2{margin:0;font:300 clamp(34px,4.6vw,68px)/1.02 var(--display);letter-spacing:-.03em}
+.sub{margin:16px 0 0;max-width:52ch;color:var(--mute)}
+.table{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:clamp(22px,3.4vw,56px);align-items:end;margin-top:clamp(30px,4.6vw,64px)}
+.cabinet{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#0c1512}
+.cabinet img,.cabinet iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.cabinet img{transition:transform 1.2s var(--ease)}
+.cabinet:hover img{transform:scale(1.03)}
+.play{white-space:nowrap;position:absolute;left:50%;top:50%;translate:-50% -50%;display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 28px 0 22px;border-radius:999px;background:#fff;color:var(--ink);font-weight:500;box-shadow:0 12px 34px rgba(0,0,0,.4);transition:transform .25s var(--ease)}
+.play svg{width:16px;height:16px}
+.play:hover{transform:scale(1.04)}.play:active{transform:scale(.98)}
+.tablecopy h3{margin:0;font:400 clamp(22px,2vw,30px)/1.15 var(--display);letter-spacing:-.01em}
+.tablecopy p{margin:12px 0 16px;color:var(--mute)}
+.textlink{font-weight:500;text-underline-offset:5px;text-decoration-thickness:1px}
+.textlink:hover{text-decoration-thickness:2px}
+.extras{list-style:none;margin:clamp(34px,5vw,72px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,30px)}
+.extras a{display:block;text-decoration:none}
+.crop{display:block;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#111}
+.crop img{width:100%;height:100%;object-fit:cover;transition:filter .4s}
+.extras a:hover .crop img{filter:brightness(1.12)}
+.extras b{display:block;margin-top:14px;font:400 20px/1.2 var(--display)}
+.extras a>span:last-child{display:block;margin-top:6px;font-size:15px;line-height:1.45;color:var(--mute)}
+
+/* contact and footer */
+.contact{padding-block:clamp(72px,12vh,150px);border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start}
+.contact .pill{margin:30px 0 18px}
+.footer{padding-block:44px 56px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;color:var(--faint);font-size:14px}
+.fmark{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font:400 15px/1 var(--display);letter-spacing:.34em;text-transform:uppercase}
+.fmark svg{width:13px;height:17px}
+.fmark span{white-space:nowrap}
+.footer p{margin:0}
+
+/* the full page view: both captures laid flat side by side */
+.full{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:var(--page);color:var(--ink);overflow-y:auto}
+.full::backdrop{background:#fff}
+.full header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;height:68px;padding-inline:clamp(20px,4vw,56px);background:rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.full h2{font-size:clamp(20px,2vw,28px);letter-spacing:-.01em}
+.sheets{display:flex;justify-content:center;align-items:flex-start;gap:clamp(18px,5vw,90px);padding:24px clamp(16px,4vw,56px) 90px}
+.sheet{margin:0}
+.sheet.d{flex:0 1 860px;min-width:0}
+.sheet.p{flex:0 0 clamp(96px,19vw,260px)}
+.sheet figcaption{margin-bottom:12px;font:500 12px/1 var(--text);letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.sheet>div{border:1px solid #101114;outline:5px solid #101114;outline-offset:0;border-radius:4px;overflow:hidden;box-shadow:0 30px 60px rgba(20,24,32,.16);background:#101114}
+.sheet img{width:100%;height:auto}
+
+/* entry */
+@media (prefers-reduced-motion:no-preference){
+  .hero h1,.hero p,.picker,.stagewrap{animation:rise .9s var(--ease) both}
+  .hero p{animation-delay:.08s}.picker{animation-delay:.16s}.stagewrap{animation-delay:.22s}
+  @keyframes rise{from{opacity:0;transform:translateY(22px)}}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+
+/* tablet and phone: the names become a row of chips, one device at a time */
+@media (max-width:1000px){
+  .work{grid-template-columns:minmax(0,1fr);gap:22px}
+  .picker{position:static;flex-direction:row;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*clamp(20px,4vw,56px));padding-inline:clamp(20px,4vw,56px);scroll-snap-type:x proximity}
+  .picker::-webkit-scrollbar{display:none}
+  .picker button,.picker button:last-child{width:auto;flex:none;padding:0 16px;height:42px;border:1px solid var(--line);border-radius:999px;scroll-snap-align:start}
+  .picker button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .picker .n{font:500 15px/1 var(--text);letter-spacing:0;white-space:nowrap}
+  .picker .more{display:none}
+  .table{grid-template-columns:minmax(0,1fr);align-items:start}
+  .extras{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:700px){
+  .menu a:not(.pill){display:none}
+  .mark{letter-spacing:.26em;font-size:14px}
+  .switch{display:flex}
+  .stage,.controls{padding-right:0}
+  .stage{padding-bottom:0}
+  .stage[data-device=p] .monitor,.stage[data-device=d] .phone{display:none}
+  .phone{position:relative;width:min(74%,300px);margin:0 auto;padding:2.6%}
+  .controls{justify-content:center}
+  .steps{order:2}.switch{order:1}.acts{order:3;width:100%;justify-content:center}
+  .extras{grid-template-columns:minmax(0,1fr)}
+  .footer{flex-direction:column;gap:14px}
+  .fmark{font-size:12px;letter-spacing:.26em;gap:10px}
+  .sheets{gap:12px;padding-inline:12px}
+  .sheet>div{outline-width:3px}
+}
+
+/* small corrections after looking at the pictures */
+.crop{background:var(--wash);outline:1px solid var(--line);outline-offset:-1px}
+.extras li:last-child .crop img{object-position:0 50%}
+
+/* very wide screens: the page grows with the window instead of sitting small in the middle */
+@media (min-width:2200px){
+  body{font-size:21px}
+  .wrap{max-width:2100px}
+  .bar{height:84px}
+  .work{grid-template-columns:minmax(300px,24%) minmax(0,1fr)}
+  .picker{top:120px}
+  .picker .more>span,.extras a>span:last-child{font-size:18px}
+  .menu,.ghost,.pill{font-size:18px}
+  .ghost,.pill,.round{height:52px}.round{width:52px}
+  .count{font-size:17px}
+  .sheet.d{flex-basis:1200px}
+}
+
+/* the 3D turntable */
+.tt{display:none;width:100%;aspect-ratio:3/2;cursor:grab;touch-action:pan-y;outline-offset:-2px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.tt.grabbing{cursor:grabbing}
+.three .tt{display:block}
+.three .stage,.three .switch{display:none}
+.three .controls{padding-right:0;margin-top:6px}
+.three.stagewrap{margin-top:clamp(-70px,-4vw,-20px)}
+@media (max-width:700px){.tt{aspect-ratio:4/3;width:calc(100% + 40px);margin-inline:-20px;max-width:none}.three.stagewrap{margin-top:0}}
+
+/* ---- centred layout: the platter is the whole first screen, names in a row beneath it */
+.hero{text-align:center;padding-top:clamp(22px,4vh,52px);padding-bottom:0}
+.hero h1{font-size:clamp(40px,5.2vw,88px)}
+.hero p{margin:14px auto 0}
+@media (min-width:900px){.hero h1 br{display:none}}
+.work{display:block;max-width:none;padding-inline:0}
+.ttwrap{position:relative;overflow:hidden}
+.tt{aspect-ratio:auto;height:clamp(360px,66vh,900px);-webkit-mask-image:none;mask-image:none}
+.three.stagewrap{margin-top:clamp(-40px,-3vh,-8px)}
+.live .tt{height:clamp(420px,88vh,1200px)}
+.ttwrap iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff;opacity:0;pointer-events:none;transition:opacity .3s}
+.ttwrap iframe.on{opacity:1;pointer-events:auto}
+.stage{max-width:940px;margin-inline:auto}
+.picker{position:static;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px clamp(18px,2.6vw,44px);padding-inline:clamp(20px,4vw,56px);margin:0}
+.picker button,.picker button:last-child{width:auto;padding:8px 0;border:0;border-radius:0;height:auto;background:none}
+.picker button[aria-selected=true]{background:none;color:var(--ink);box-shadow:inset 0 -1px 0 var(--ink)}
+.picker .n{font:400 clamp(17px,1.5vw,25px)/1.2 var(--display);letter-spacing:-.01em;white-space:nowrap}
+.picker .more{display:none}
+.caption{margin:16px auto 0;padding-inline:20px;max-width:56ch;min-height:3.2em;text-align:center;color:var(--mute);font-size:16px;line-height:1.5}
+.caption b{display:block;font:500 12px/1.6 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.controls,.three .controls{justify-content:center;gap:12px 28px;padding-inline:20px;margin-top:14px}
+.three.live .switch{display:flex}
+.live .picker,.live .caption,.live .steps{display:none}
+@media (max-width:700px){
+  .tt{height:auto;aspect-ratio:4/3;width:100%;margin-inline:0}
+  .live .tt{aspect-ratio:auto;height:78vh}
+  .picker{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:0 22px}
+}
+@media (min-width:2200px){.caption{font-size:20px}.picker .n{font-size:30px}}
+
+/* live: the stage sits just under the bar and fills the rest of the window, with its buttons still in view */
+.ttwrap{scroll-margin-top:68px}
+.live .tt{height:max(380px,calc(100dvh - 68px - 84px))}
+@media (max-width:700px){.live .tt{aspect-ratio:auto;height:max(360px,calc(100dvh - 68px - 150px))}}
+
+/* a compact headline so the turntable and the names share the first screen */
+.hero{padding-top:clamp(14px,2.4vh,34px)}
+.hero h1{font-size:clamp(34px,4vw,66px)}
+.hero p{margin-top:10px;font-size:clamp(15px,1.1vw,18px)}
+.three.stagewrap{margin-top:0}
+
+/* the switch between the two ways of changing sites (only when the 3D view is running) */
+.switch.move{display:none}
+.three .switch.move{display:flex}
+.live .switch.move{display:none}
+
+/* a taller stage, so the landed laptop can be larger */
+.tt{height:clamp(360px,70vh,960px)}
+@media (max-width:700px){.tt{height:auto}}
+
+/* ---- everything in the frame: headline on top, the names along the bottom,
+   and the details pinned to the stage's two upper corners like labels beside an exhibit */
+.stagewrap{position:relative}
+.capwrap{text-align:center;padding-inline:20px}
+.capwrap .textlink{display:inline-block;margin-top:6px;font-size:15px}
+.live .capwrap{display:none}
+@media (min-width:1100px){
+  .three:not(.live) .capwrap{position:absolute;left:clamp(20px,4vw,56px);top:20px;width:min(260px,17vw);padding:0;text-align:left;z-index:1}
+  .three:not(.live) .capwrap .caption{margin:0;padding:0;min-height:0;max-width:none;text-align:left;font-size:15px}
+  .three:not(.live) .controls{position:absolute;right:clamp(20px,4vw,56px);top:20px;margin:0;padding:0;flex-direction:column;align-items:flex-end;gap:10px;z-index:1}
+  .three:not(.live) .picker{margin-top:-6px}
+}
+@media (min-width:2200px){.three:not(.live) .capwrap .caption,.capwrap .textlink{font-size:19px}}
+
+.hero p{max-width:74ch;text-wrap:balance}
+
+/* ---- small moments of play in the top section */
+.hero h1 .word{display:inline-block;white-space:nowrap}
+.hero h1 .ch{display:inline-block;font-variation-settings:'wght' var(--w,300);transition:font-variation-settings .45s var(--ease)}
+.mark svg{transition:transform .9s var(--ease)}
+.picker{position:relative;top:auto}
+.picker .ink{position:absolute;left:0;width:1px;height:1.5px;background:var(--ink);transform-origin:0 50%;pointer-events:none}
+.picker button[aria-selected=true]{box-shadow:none}
+.picker button .n{transition:letter-spacing .35s var(--ease),color .25s}
+.picker button:hover .n{letter-spacing:.02em}
+.capwrap.fresh .caption,.capwrap.fresh .textlink{animation:label .6s var(--ease) both}
+.capwrap.fresh .textlink{animation-delay:.08s}
+@keyframes label{from{opacity:0;transform:translateY(8px)}}
+.pill{position:relative;overflow:hidden}
+.round:not(:disabled):hover svg{transform:translateY(2px)}
+#prev:not(:disabled):hover svg{transform:translateY(-2px)}
+.round svg{transition:transform .25s var(--ease)}
+@media (prefers-reduced-motion:reduce){.capwrap.fresh .caption,.capwrap.fresh .textlink{animation:none}}
+
+/* Use it live is the one action now */
+.ghost.live{background:var(--ink);border-color:var(--ink);color:#fff;padding:0 22px}
+.ghost.live:hover{background:#2a2c31}
+.ghost.live[aria-pressed=true]{background:#fff;color:var(--ink)}
+
+/* ---- lights out: the page is a mix between its day value and its night value, set by --d (0 day, 1 night).
+   words and buttons were hard to read while the room was grey. So the page fades, but the words do not:
+   they stay dark until the page is dark enough, then turn light in one step (--k). The softer greys lean toward the
+   full ink while the room is in between (--mid), and return to their quiet values at either end. */
+:root{--d:0;
+  --k:clamp(0,(var(--d) - .55)*1000,1);
+  --mid:calc(1 - max(2*var(--d) - 1,1 - 2*var(--d)));
+  --page:color-mix(in srgb,#fff,#08090b calc(var(--d)*100%));
+  --ink:color-mix(in srgb,#0e0f11,#f3f3f1 calc(var(--k)*100%));
+  --paper:color-mix(in srgb,#fff,#08090b calc(var(--k)*100%));
+  --mute:color-mix(in srgb,color-mix(in srgb,#5d6168,#a4a7ad calc(var(--k)*100%)),var(--ink) calc(var(--mid)*100%));
+  --faint:color-mix(in srgb,color-mix(in srgb,#8b9098,#6f737a calc(var(--k)*100%)),var(--ink) calc(var(--mid)*70%));
+  --line:color-mix(in srgb,color-mix(in srgb,#e6e7ea,#23252a calc(var(--d)*100%)),var(--ink) calc(var(--mid)*55%));
+  --wash:color-mix(in srgb,#f5f6f7,#15161a calc(var(--d)*100%))}
+body{position:relative}
+.dusk{position:absolute;left:0;top:100vh;width:1px;height:27vh;pointer-events:none}
+.bar{background:color-mix(in srgb,var(--page) 94%,transparent)}
+.pill,.skip:focus{color:var(--paper)!important}
+.pill:hover{background:var(--ink);opacity:.86}
+.ghost.live{color:var(--paper)}
+.ghost.live:hover{background:var(--ink);opacity:.86}
+.ghost[aria-pressed=true]{color:var(--paper)}
+.ghost.live[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--ink)}
+.switch{box-shadow:inset 0 0 0 1px var(--line)}
+.switch button[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:none}
+.play{background:#fff;color:#0e0f11}
+.ttwrap iframe{background:var(--page)}
+.crop{background:var(--wash)}
+
+/* the real site is on its way: the capture stays on the screen and a small label says so */
+.liveload{position:absolute;left:50%;bottom:22px;translate:-50% 0;z-index:2;display:inline-flex;align-items:center;gap:10px;height:38px;padding:0 18px;border-radius:999px;
+  background:var(--ink);color:var(--paper);font-size:14px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s}
+.liveload::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.25}}
+.loading .liveload{opacity:1}
+
+/* ---- showpieces */
+.show{padding-block:clamp(64px,10vh,130px);border-top:1px solid var(--line)}
+.group{margin-top:clamp(48px,7vw,104px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);column-gap:clamp(20px,3vw,56px);align-items:start}
+.gnum{grid-column:1;margin:6px 0 0;font:500 12px/1 var(--text);letter-spacing:.2em;color:var(--mute)}
+.group h3{grid-column:1;margin:10px 0 0;font:300 clamp(26px,2.6vw,40px)/1.05 var(--display);letter-spacing:-.02em}
+.gline{grid-column:1;margin:12px 0 0;max-width:30ch;color:var(--mute);font-size:16px;line-height:1.5}
+.pieces{grid-column:2;grid-row:1 / span 4;list-style:none;margin:0;padding:0;display:grid;gap:clamp(16px,2vw,30px)}
+.pieces.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pieces.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pieces .crop{aspect-ratio:16/10}
+.pieces video{display:block;width:100%;height:100%;object-fit:cover}
+.pieces b{display:block;margin-top:14px;font:400 20px/1.2 var(--display)}
+.pieces li>span:last-child{display:block;margin-top:6px;font-size:15px;line-height:1.45;color:var(--mute)}
+.pieces i{font-style:normal;color:var(--ink)}
+@media (max-width:1000px){
+  .group{grid-template-columns:minmax(0,1fr)}
+  .pieces{grid-column:1;grid-row:auto;margin-top:22px}
+  .gline{max-width:52ch}
+}
+@media (max-width:700px){.pieces.two,.pieces.three{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:2200px){.gline,.pieces li>span:last-child{font-size:19px}.pieces b{font-size:26px}}
+
+/* every group shows two pieces at the opener's size; a group with more slides sideways on arrows */
+.garrows{grid-column:1;margin:20px 0 0;display:flex;gap:8px}
+.garrows .round:hover svg,#prev.round:hover svg{transform:none}
+.pieces.slide{display:flex;gap:clamp(16px,2vw,30px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pieces.slide::-webkit-scrollbar{display:none}
+.pieces.slide li{flex:0 0 calc(50% - clamp(16px,2vw,30px)/2);scroll-snap-align:start;min-width:0}
+.crop.tall{background:#06100d}
+.crop.tall video{object-fit:contain}
+@media (max-width:1000px){.pieces.slide{margin-top:22px}.garrows{order:3}}
+@media (max-width:700px){.pieces.slide li{flex-basis:86%}}
+/* the left column keeps its lines together at the top, whatever the height of the films beside it */
+.group{grid-template-rows:auto auto auto auto 1fr}
+.pieces{grid-row:1 / -1}
+@media (max-width:1000px){.group{grid-template-rows:none}.pieces{grid-row:auto}}
+
+/* "See it on the site" under every piece, and the pinball table playable right there */
+.pieces .see{display:inline-block;margin-top:10px;font-size:15px;color:var(--ink);cursor:pointer}
+.pieces li>.seerow{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:0;color:var(--ink)}
+.pieces iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pieces .crop{position:relative}
+.pieces li.playing{grid-column:1 / -1}
+.pieces li.playing .crop{aspect-ratio:16/10;max-height:82vh;width:100%}
+@media (max-width:700px){.pieces li.playing .crop{aspect-ratio:9/14}}
+@media (min-width:2200px){.pieces .see{font-size:19px}}
+.pieces li>b+span{display:block;margin-top:6px;font-size:15px;line-height:1.45;color:var(--mute)}
+.pieces li>.seerow{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:0}
+.pieces button.see{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;font-weight:500}
+@media (min-width:2200px){.pieces li>b+span{font-size:19px}}
+
+/* is the third film easy to miss? Yes. So: a count beside the arrows, and a large arrow on the row's edge */
+.group{position:relative}
+.garrows{align-items:center}
+.gcount{margin-left:10px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.edge{position:absolute;right:-22px;translate:0 -50%;z-index:1;display:grid;place-items:center;width:56px;height:56px;border-radius:999px;background:var(--ink);color:var(--paper);
+  box-shadow:0 10px 30px rgba(0,0,0,.45);transition:opacity .3s,transform .25s var(--ease)}
+.edge svg{width:20px;height:20px}
+.edge:hover{transform:translateX(3px)}
+.edge:disabled{opacity:0;pointer-events:none}
+@media (max-width:1000px){.edge{right:-10px;width:46px;height:46px}}
+@media (max-width:700px){.edge{display:none}}
+@media (min-width:2200px){.gcount{font-size:17px}.edge{width:68px;height:68px;right:-30px}}
+/* no small arrows. A white arrow on the right to go on, and one on the left to come back once the row has moved */
+.edge.back{right:auto}
+.edge.back:hover{transform:translateX(-3px)}
+/* should Use it live stand out in a colour? The page stays black and white; the button gets one live red dot */
+.ghost.live:not([aria-pressed=true])::before{content:'';width:8px;height:8px;margin-right:10px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 0 rgba(255,59,48,.55);animation:onair 1.8s ease-out infinite}
+@keyframes onair{to{box-shadow:0 0 0 9px rgba(255,59,48,0)}}
+@media (prefers-reduced-motion:reduce){.ghost.live::before{animation:none}}
+
+/* ---- each group of showpieces arrives in character. Only with script and motion: .anim is set by home.js.
+   Strong openers part like a stage curtain; calendars flip down like a page-a-day calendar; bespoke moments pull in from the
+   right like the bus; fun and games drop in and bounce like a ball. Words follow from the left. */
+.show{overflow-x:clip}
+.anim .group>h3,.anim .group>.gline{opacity:0;transform:translateX(-28px);transition:opacity .7s var(--ease),transform .9s var(--ease)}
+.anim .group>.gline{transition-delay:.08s}
+.anim .group.in>h3,.anim .group.in>.gline{opacity:1;transform:none}
+.anim .group .edge{transition:opacity .4s .9s,transform .25s var(--ease)}
+.anim .group:not(.in) .edge{opacity:0}
+.anim .pieces li>b,.anim .pieces li>b+span,.anim .pieces li>.see,.anim .pieces li>.seerow{opacity:0;transform:translateY(10px);transition:opacity .6s var(--ease) .55s,transform .7s var(--ease) .55s}
+.anim .group.in .pieces li>b,.anim .group.in .pieces li>b+span,.anim .group.in .pieces li>.see,.anim .group.in .pieces li>.seerow{opacity:1;transform:none}
+
+/* curtain: each film opens from its middle outward */
+.anim [data-enter=curtain] .crop{clip-path:inset(0 50% 0 50% round 14px);transition:clip-path 1.1s cubic-bezier(.7,0,.2,1)}
+.anim [data-enter=curtain] li:nth-child(2) .crop{transition-delay:.14s}
+.anim [data-enter=curtain].in .crop{clip-path:inset(0 0 0 0 round 14px)}
+
+/* flip: each film hangs from its top edge and swings down, with a small overswing */
+.anim [data-enter=flip] li .crop{transform-origin:50% 0;transform:perspective(1100px) rotateX(-88deg);opacity:0}
+.anim [data-enter=flip].in li .crop{animation:flipdown 1s cubic-bezier(.2,.7,.2,1) both}
+.anim [data-enter=flip].in li:nth-child(2) .crop{animation-delay:.14s}
+.anim [data-enter=flip].in li:nth-child(3) .crop{animation-delay:.28s}
+@keyframes flipdown{0%{transform:perspective(1100px) rotateX(-88deg);opacity:0}20%{opacity:1}62%{transform:perspective(1100px) rotateX(9deg)}82%{transform:perspective(1100px) rotateX(-4deg)}100%{transform:perspective(1100px) rotateX(0);opacity:1}}
+
+/* pull in: the row rolls in from the right, brakes, and settles */
+.anim [data-enter=pullin] .pieces{transform:translateX(70vw);opacity:0}
+.anim [data-enter=pullin].in .pieces{animation:pullin 1.25s cubic-bezier(.16,.84,.3,1) both}
+@keyframes pullin{0%{transform:translateX(70vw);opacity:0}15%{opacity:1}78%{transform:translateX(-10px)}100%{transform:none;opacity:1}}
+
+/* drop: each film falls in a little crooked, lands and bounces */
+.anim [data-enter=drop] li .crop{opacity:0}
+.anim [data-enter=drop].in li .crop{animation:dropin 1.05s both}
+.anim [data-enter=drop].in li:nth-child(2) .crop{animation-name:dropin2;animation-delay:.16s}
+@keyframes dropin{0%{transform:translateY(-140px) rotate(-5deg);opacity:0;animation-timing-function:cubic-bezier(.5,0,1,.6)}18%{opacity:1}46%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(0,.5,.5,1)}64%{transform:translateY(-26px) rotate(1.2deg);animation-timing-function:cubic-bezier(.5,0,1,.6)}80%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(0,.5,.5,1)}90%{transform:translateY(-7px)}100%{transform:none;opacity:1}}
+@keyframes dropin2{0%{transform:translateY(-140px) rotate(5deg);opacity:0;animation-timing-function:cubic-bezier(.5,0,1,.6)}18%{opacity:1}46%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(0,.5,.5,1)}64%{transform:translateY(-26px) rotate(-1.2deg);animation-timing-function:cubic-bezier(.5,0,1,.6)}80%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(0,.5,.5,1)}90%{transform:translateY(-7px)}100%{transform:none;opacity:1}}
+/* the two pinball links stand apart (the earlier rule lost to li>span:last-child) */
+.pieces li>span.seerow:last-child{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:0;color:var(--ink);font-size:15px}
+
+/* going back: scrolling up, each group leaves the way it came. The curtain and the words reverse by
+   themselves (they are transitions); the other three get a short way out. */
+.anim [data-enter=flip].out li .crop{animation:flipup .55s cubic-bezier(.6,0,.9,.4) both}
+.anim [data-enter=flip].out li:nth-child(1) .crop{animation-delay:.1s}
+@keyframes flipup{from{transform:perspective(1100px) rotateX(0);opacity:1}to{transform:perspective(1100px) rotateX(-88deg);opacity:0}}
+.anim [data-enter=pullin].out .pieces{animation:pullout .7s cubic-bezier(.6,0,.9,.4) both}
+@keyframes pullout{from{transform:none;opacity:1}85%{opacity:1}to{transform:translateX(70vw);opacity:0}}
+.anim [data-enter=drop].out li .crop{animation:dropout .5s cubic-bezier(.6,0,.9,.4) both}
+.anim [data-enter=drop].out li:nth-child(1) .crop{animation-delay:.1s}
+@keyframes dropout{from{transform:none;opacity:1}30%{transform:translateY(14px)}to{transform:translateY(-140px) rotate(-5deg);opacity:0}}
+.anim .group.out>h3,.anim .group.out>.gline,.anim .group.out .pieces li>b,.anim .group.out .pieces li>b+span,.anim .group.out .pieces li>.see,.anim .group.out .pieces li>.seerow{transition-delay:0s;transition-duration:.35s}
+.anim [data-enter=curtain].out .crop{transition-duration:.6s;transition-delay:0s}
+
+/* the swelling letters, for any heading that has them (the headline and "Showpieces") */
+.swell .word{display:inline-block;white-space:nowrap}
+.swell .ch{display:inline-block;font-variation-settings:'wght' var(--w,300);transition:font-variation-settings .45s var(--ease)}
+/* improvement loop, Dec 20: headings passing under the bar showed through it as ghosts, worst in the dark half */
+.bar{background:color-mix(in srgb,var(--page) 98%,transparent)}

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>Glass Hour Productions | Web Design</title>
+<meta name="description" content="Glass Hour Productions designs websites that feel like you, and are fun for everyone who visits. See six of them live on a laptop and a phone.">
+<link rel="icon" href="/v3/favicon.svg?v=2" type="image/svg+xml">
+<script type="module" src="/src/v3/home.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="bar">
+  <a class="mark" href="/staging-v3/" aria-label="Glass Hour Productions, home">
+    <svg viewBox="0 0 14 18" aria-hidden="true"><path d="M1 1h12L7 8.4z M7 9.6 13 17H1z" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+    <span>Glass Hour</span>
+  </a>
+  <nav class="menu" aria-label="Sections">
+    <a href="#work">Web Design</a>
+    <a href="#showpieces">Showpieces</a>
+    <a class="pill" href="#contact">Start a project</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero wrap">
+    <h1>Websites built <br>to be explored.</h1>
+    <p>Glass Hour Productions designs websites that feel like you, and are fun for everyone who visits.</p>
+  </section>
+
+  <section class="work wrap" id="work" aria-label="Websites">
+    <div class="stagewrap">
+      <div class="ttwrap" id="ttwrap"><canvas class="tt" id="tt" tabindex="0" aria-label="A turntable of six websites, each on a laptop and a phone. Drag to spin it. Arrow keys move through the site at the front."></canvas><span class="liveload" id="liveload" role="status"></span></div>
+      <div class="stage" id="stage" data-device="both" data-mode="reel" tabindex="0" aria-label="Website preview. Use the arrow keys to move through it.">
+        <div class="monitor">
+          <div class="screen" data-key="d"><div class="reel" id="reel-d"></div></div>
+          <div class="chin" aria-hidden="true"></div>
+          <div class="neck" aria-hidden="true"></div>
+          <div class="foot" aria-hidden="true"></div>
+        </div>
+        <div class="phone">
+          <div class="screen" data-key="p"><div class="reel" id="reel-p"></div></div>
+        </div>
+      </div>
+
+      <div class="picker" id="picker" role="tablist" aria-label="Choose a website"></div>
+      <div class="capwrap"><p class="caption" id="caption"></p><a class="textlink" id="visit" target="_blank" rel="noopener"></a></div>
+
+      <div class="controls">
+        <div class="steps">
+          <button class="round" id="prev" aria-label="Previous screen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <button class="round" id="next" aria-label="Next screen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+          <span class="count" id="count" aria-live="polite"></span>
+        </div>
+        <div class="switch" id="deviceswitch" role="group" aria-label="Which screen to show">
+          <button data-device="d">Laptop</button><button data-device="p">Phone</button>
+        </div>
+        <div class="acts">
+          <button class="ghost live" id="livebtn">Use it live</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="show wrap" id="showpieces">
+    <h2>Showpieces</h2>
+    <p class="sub">The parts of a site that people remember, and show a friend.</p>
+
+    <div class="group" data-enter="curtain">
+      <h3>Strong openers</h3>
+      <p class="gline">The first screen can be the showstopper. It tells people what they are in for before they read a word.</p>
+      <ul class="pieces two">
+        <li><span class="crop"><video muted loop playsinline preload="none" poster="/v3/clips/mmd-doors.jpg" aria-label="Three glowing doors. One is chosen and opens onto a painted world of mountains and an airship."><source src="/v3/clips/mmd-doors.mp4" type="video/mp4"></video></span><b>The three doors</b><span><i>Magical Mystery Doors.</i> Each door opens onto another world, one for every show.</span><a class="textlink see" href="https://magicalmysterydoors.com/" target="_blank" rel="noopener">See it on the site</a></li>
+        <li><span class="crop"><video muted loop playsinline preload="none" poster="/v3/clips/lip-slash.jpg" aria-label="A glowing diagonal line is dragged across the screen, a club night on one side and a black tie event on the other."><source src="/v3/clips/lip-slash.mp4" type="video/mp4"></video></span><b>The slash</b><span><i>Lost In Paris.</i> One band, two rooms. Drag the line between the club night and the private event.</span><a class="textlink see" href="https://lipband.com/" target="_blank" rel="noopener">See it on the site</a></li>
+      </ul>
+    </div>
+    <div class="group" data-enter="flip">
+      <h3>Custom calendars</h3>
+      <p class="gline">Built around how the act really tours, never a plug-in list.</p>
+      <ul class="pieces slide">
+        <li><span class="crop"><video muted loop playsinline preload="none" poster="/v3/clips/br-calendar.jpg" aria-label="A tour calendar being filtered, first by band and then by month."><source src="/v3/clips/br-calendar.mp4" type="video/mp4"></video></span><b>The roster calendar</b><span><i>Blue Raven.</i> Every band on the roster in one calendar. Pick an act or a month.</span><a class="textlink see" href="https://blueravenartists.com/tour/" target="_blank" rel="noopener">See it on the site</a></li>
+        <li><span class="crop"><video muted loop playsinline preload="none" poster="/v3/clips/mmd-calendar.jpg?v=2" aria-label="Tour dates on the home page. Buttons switch between the two shows, the next three dates change like tickets, and the months are stepped through."><source src="/v3/clips/mmd-calendar.mp4?v=2" type="video/mp4"></video></span><b>The two-show calendar</b><span><i>Magical Mystery Doors.</i> One tour, two shows. A button for each, the next dates as tickets, and every month one tap away.</span><a class="textlink see" href="https://magicalmysterydoors.com/#tour" target="_blank" rel="noopener">See it on the site</a></li>
+        <li><span class="crop"><video muted loop playsinline preload="none" poster="/v3/clips/hn-map.jpg" aria-label="A city is typed into a box, and the nearest show appears beside a map of tour stops."><source src="/v3/clips/hn-map.mp4" type="video/mp4"></video></span><b>The tour map</b><span><i>Hollywood Nights.</i> Type a city and see how close the bus gets to you.</span><a class="textlink see" href="https://www.hollywoodnightsband.com/#daysheet" target="_blank" rel="noopener">See it on the site</a></li>
+      </ul>
+      <button class="edge back" data-slide="-1" aria-label="Previous piece" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+      <button class="edge" data-slide="1" aria-label="Next piece"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+    </div>
+    <div class="group" data-enter="pullin">
+      <h3>Bespoke moments</h3>
+      <p class="gline">Made once, for one act. Nobody else has them.</p>
+      <ul class="pieces slide">
+        <li><span class="crop"><video muted loop playsinline preload="none" poster="/v3/clips/hn-bus.jpg" aria-label="A tour bus pulls in through a loading dock door and rolls past as the page is scrolled."><source src="/v3/clips/hn-bus.mp4" type="video/mp4"></video></span><b>The bus</b><span><i>Hollywood Nights.</i> Scroll, and the tour bus pulls into the loading dock.</span><a class="textlink see" href="https://www.hollywoodnightsband.com/#loadin" target="_blank" rel="noopener">See it on the site</a></li>
+        <li><span class="crop"><video muted loop playsinline preload="none" poster="/v3/clips/wa-tv.jpg" aria-label="An old television. Its dial is turned through several channels, and then the picture pushes in through the screen."><source src="/v3/clips/wa-tv.mp4" type="video/mp4"></video></span><b>The television</b><span><i>Wide Awake.</i> The way in is a television. Turn the dial to change the channel.</span><a class="textlink see" href="https://wideawakeartists.net/" target="_blank" rel="noopener">See it on the site</a></li>
+        <li><span class="crop"><video muted loop playsinline preload="none" poster="/v3/clips/br-spin.jpg" aria-label="Three pictures spin like a slot machine and land on three bands, each with a play button."><source src="/v3/clips/br-spin.mp4" type="video/mp4"></video></span><b>Spin the lineup</b><span><i>Blue Raven.</i> Three reels land on three bands at random. Tap one to watch it play.</span><a class="textlink see" href="https://blueravenartists.com/#live" target="_blank" rel="noopener">See it on the site</a></li>
+      </ul>
+      <button class="edge back" data-slide="-1" aria-label="Previous piece" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+      <button class="edge" data-slide="1" aria-label="Next piece"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+    </div>
+    <div class="group" data-enter="drop">
+      <h3>Fun &amp; games</h3>
+      <p class="gline">Something to play with, so people stay a while and come back.</p>
+      <ul class="pieces two">
+        <li id="pinball"><span class="crop tall"><video muted loop playsinline preload="none" poster="/v3/clips/lip-pinball.jpg" aria-label="A pinball table in play, seen from above, with a ride up a model Eiffel Tower."><source src="/v3/clips/lip-pinball.mp4" type="video/mp4"></video></span><b>The pinball table</b><span><i>Lost In Paris.</i> A full table that plays in the browser, on the keys or by touch.</span><span class="seerow"><button class="textlink see" id="playpin" type="button">Play it right here</button><a class="textlink see" href="https://preview.glasshourproductions.com/lip-midnight-proofs-6b20ee5f7f/" target="_blank" rel="noopener">Open it full screen</a></span></li>
+        <li><span class="crop"><video muted loop playsinline preload="none" poster="/v3/clips/hn-board.jpg" aria-label="A lighting desk runs its cues and a photo of the band on stage changes colour with each one."><source src="/v3/clips/hn-board.mp4" type="video/mp4"></video></span><b>The light board</b><span><i>Hollywood Nights.</i> Hit GO and relight a real photo of the band.</span><a class="textlink see" href="https://www.hollywoodnightsband.com/#focus" target="_blank" rel="noopener">See it on the site</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="contact wrap" id="contact">
+    <h2>Have a site in mind?</h2>
+    <p class="sub">Tell us what it is for and when you need it. A person reads every message and writes back.</p>
+    <a class="pill big" href="mailto:glasshourproductions@gmail.com?subject=A%20new%20project">Start a project</a>
+    <a class="textlink" href="mailto:glasshourproductions@gmail.com">glasshourproductions@gmail.com</a>
+  </section>
+</main>
+
+<footer class="footer wrap">
+  <a class="fmark" href="#top" aria-label="Glass Hour Productions, back to the top"><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M1 1h12L7 8.4z M7 9.6 13 17H1z" fill="none" stroke="currentColor" stroke-width="1"/></svg><span>Glass Hour Productions</span></a>
+  <p>&copy; 2026 Glass Hour Productions. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

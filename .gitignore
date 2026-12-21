@@ -1,0 +1,16 @@
+node_modules/
+dist/
+shots/
+.vite/
+*.log
+.DS_Store
+Thumbs.db
+
+
+# working files, kept on this machine only
+NOTES.md
+docs/
+review/
+research/
+brand-kit/
+_removed/
