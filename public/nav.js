@@ -13,13 +13,12 @@ const mark = () => {
 }
 const ask = () => { if (!queued) { queued = true; requestAnimationFrame(mark) } }
 // The address names the section you are in (/web-design). It is written only once the page has come to rest.
-const all = [...document.querySelectorAll('.nav a[data-to]')], front = document.querySelector('.mark'), path = a => new URL(a.href).pathname, at = () => all.find(a => path(a) === location.pathname.replace(/\/$/, '')), name = 'Glass Hour Productions'
-const title = a => { document.title = a && a !== front ? a.textContent + ' | ' + name : name + ' | Web Design & Creative Consulting' }
+const all = [...document.querySelectorAll('.nav a[data-to]')], front = document.querySelector('.mark'), path = a => new URL(a.href).pathname, at = () => all.find(a => path(a) === location.pathname.replace(/\/$/, ''))
+document.title = 'Glass Hour Productions'      // the tab shows the name alone; the longer title in the page is the one for search and sharing
 let rest = 0
 const settle = () => {
   const top = a => document.getElementById(a.dataset.to).getBoundingClientRect().top, i = current(all.map(top), innerHeight * .4), a = i < 0 ? front : all[i]
   if (path(a) !== location.pathname || location.hash) history.replaceState(history.state, '', a.href)
-  title(a)
 }
 addEventListener('scroll', () => { ask(); clearTimeout(rest); rest = setTimeout(settle, 300) }, { passive: true }); addEventListener('resize', ask); mark()
 // Opened at /web-design: go there, and stay there while pictures and type are still arriving, until the visitor moves.
@@ -33,7 +32,7 @@ if (first && !location.hash && kind !== 'reload' && kind !== 'back_forward') {
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-to]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return
   const to = document.getElementById(a.dataset.to); if (!to) return
-  e.preventDefault(); if (a.href !== location.href) history.pushState(null, '', a.href); title(a.dataset.to === 'top' ? front : a)
+  e.preventDefault(); if (a.href !== location.href) history.pushState(null, '', a.href)
   const start = a.dataset.to === 'top', land = () => { to.scrollIntoView(); if (start) dispatchEvent(new Event('gh-top')); to.setAttribute('tabindex', '-1'); to.focus({ preventScroll: true }) }
   if (calm.matches) return land()
   if (!start && Math.abs(to.getBoundingClientRect().top) < innerHeight * 1.6) return to.scrollIntoView({ behavior: 'smooth' })
