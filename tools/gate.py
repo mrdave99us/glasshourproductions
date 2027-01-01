@@ -45,7 +45,7 @@ for p in pages:
         if url.startswith(("http", "mailto:", "tel:", "#", "data:")):
             continue
         path = url.split("#")[0].split("?")[0]
-        if not path.startswith("/"):
+        if rel != "index.html" and not path.startswith("/"):
             fail(f"{rel}: relative url {url!r} (use root-relative)"); continue
         target = os.path.join(DIST, path.lstrip("/").replace("/", os.sep))
         if path.endswith("/"):
@@ -60,9 +60,9 @@ idx = os.path.join(DIST, "index.html")
 front = open(idx, encoding="utf-8").read() if os.path.exists(idx) else ""
 if not front:
     fail("dist/index.html missing")
-elif "noindex" in front or "staging" in front:
+elif "noindex" in front or "staging" in front or "preview." in front:
     fail("index.html: still marked or linked as staging (run tools/golive.py)")
-elif "All rights reserved" not in front:
+elif not re.search(r"\u00a9 20\d\d Glass Hour Productions", front):
     fail("index.html: no copyright line")
 else:
     print("ok   front page: public, copyright line in")

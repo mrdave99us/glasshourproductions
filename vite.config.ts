@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Multi-page build: / is the public site (written from /staging-v3/ by tools/golive.py),
+// Multi-page build: / is the public site, already built, in public/ (written there by tools/golive.py),
 // /staging/ is the React + three.js skeleton the real site grows in.
 export default defineConfig({
   plugins: [react()],
@@ -10,7 +10,6 @@ export default defineConfig({
     target: 'es2020',
     rollupOptions: {
       input: {
-        main: 'index.html',
         staging: 'staging/index.html',
         stagingV2: 'staging-v2/index.html',
         stagingV2Catalog: 'staging-v2/catalog/index.html',
