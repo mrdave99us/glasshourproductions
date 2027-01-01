@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="page.css?v=109">
 <link rel="stylesheet" href="rooms.css?v=18">
 <script type="module" src="app.js?v=42"></script>
-<script type="module" src="nav.js?v=4"></script>
+<script type="module" src="nav.js?v=5"></script>
 <script type="module" src="idea.js?v=5"></script>
 <script type="module" src="lamp.js?v=6"></script>
 <script type="module" src="logos.js?v=2"></script>
@@ -35,8 +35,8 @@
 <body>
 <a class="skip" href="#consulting">Skip the opening</a>
 <header class="top">
-  <a class="mark" href="#top" aria-label="Glass Hour Productions, back to the top"><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M1 1h12L7 8.4z M7 9.6 13 17H1z" fill="none" stroke="currentColor"/></svg><span>Glass Hour</span></a>
-  <nav class="nav" aria-label="Sections"><button class="more" type="button" aria-expanded="false" aria-controls="links"><span>Menu</span><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2h18M1 12h18"/></svg></button><div class="links" id="links"><a href="#consulting">Consulting</a><a href="#web">Web Design</a><a href="#showpieces">Showpieces</a><a href="#video">Graphics &amp; Video</a><a href="#songs">Songwriting</a><a class="start" href="#end">Start a project</a></div></nav>
+  <a class="mark" href="./" data-to="top" aria-label="Glass Hour Productions, back to the top"><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M1 1h12L7 8.4z M7 9.6 13 17H1z" fill="none" stroke="currentColor"/></svg><span>Glass Hour</span></a>
+  <nav class="nav" aria-label="Sections"><button class="more" type="button" aria-expanded="false" aria-controls="links"><span>Menu</span><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M1 2h18M1 12h18"/></svg></button><div class="links" id="links"><a href="consulting" data-to="consulting">Consulting</a><a href="web-design" data-to="web">Web Design</a><a href="showpieces" data-to="showpieces">Showpieces</a><a href="graphics-video" data-to="video">Graphics &amp; Video</a><a href="songwriting" data-to="songs">Songwriting</a><a class="start" href="start-a-project" data-to="end">Start a project</a></div></nav>
 </header>
 <main id="top">
   <section class="story" id="story">
@@ -160,6 +160,6 @@
     </div>
   </section>
 </main>
-<footer><span>© 2027 Glass Hour Productions</span><a href="#top">Back to top</a></footer>
+<footer><span>© 2027 Glass Hour Productions</span><a href="./" data-to="top">Back to top</a></footer>
 </body>
 </html>

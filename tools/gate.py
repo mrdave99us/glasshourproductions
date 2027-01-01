@@ -16,6 +16,8 @@ DASHES = (chr(0x2014), chr(0x2013))
 PLACEHOLDER = re.compile(r"lorem|ipsum|\bTODO\b|placeholder|\bTBD\b|xxx", re.I)
 
 fails = []
+# the homepage and its section addresses, which are the same page
+HOME = ("index.html", "consulting.html", "web-design.html", "showpieces.html", "graphics-video.html", "songwriting.html", "start-a-project.html")
 def fail(msg): fails.append(msg); print("FAIL", msg)
 
 if not os.path.isdir(DIST):
@@ -45,11 +47,13 @@ for p in pages:
         if url.startswith(("http", "mailto:", "tel:", "#", "data:")):
             continue
         path = url.split("#")[0].split("?")[0]
-        if rel != "index.html" and not path.startswith("/"):
+        if rel not in HOME and not path.startswith("/"):
             fail(f"{rel}: relative url {url!r} (use root-relative)"); continue
         target = os.path.join(DIST, path.lstrip("/").replace("/", os.sep))
         if path.endswith("/"):
             target = os.path.join(target, "index.html")
+        elif not os.path.splitext(target)[1]:
+            target += ".html"                     # /web-design is web-design.html
         if not os.path.exists(target):
             fail(f"{rel}: {attr}={url!r} does not resolve in dist")
     for u in re.findall(r'href="(/[^"#]*)#([^"]+)"', html) + [("", a) for a in re.findall(r'href="#([^"]+)"', html)]:
@@ -79,7 +83,7 @@ if os.path.exists(stg):
 else:
     fail("dist/staging/index.html missing")
 
-for f in ("CNAME", "robots.txt", "favicon.svg", ".nojekyll"):
+for f in HOME + ("404.html", "CNAME", "robots.txt", "favicon.svg", ".nojekyll"):
     if not os.path.exists(os.path.join(DIST, f)):
         fail(f"dist/{f} missing")
 cn = os.path.join(DIST, "CNAME")
