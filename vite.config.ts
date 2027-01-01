@@ -9,8 +9,8 @@ const sections = () => ({
     const html = readFileSync('dist/index.html', 'utf8'), site = 'https://glasshourproductions.com/', names: string[] = []
     const put = (from: string, to: string, page: string) => { if (page.split(from).length !== 2) throw new Error('expected once: ' + from); return page.replace(from, () => to) }
     for (const [, url, id, label] of html.matchAll(/<a (?:class="start" )?href="([a-z-]+)" data-to="(\w+)">([^<]+)<\/a>/g)) {
-      let page = put('<title>Glass Hour Productions</title>', `<title>${label} | Glass Hour Productions</title>`, html)
-      page = put('<meta property="og:title" content="Glass Hour Productions">', `<meta property="og:title" content="${label} | Glass Hour Productions">`, page)
+      let page = put('<title>Glass Hour Productions | Web Design &amp; Creative Consulting</title>', `<title>${label} | Glass Hour Productions</title>`, html)
+      page = put('<meta property="og:title" content="Glass Hour Productions | Web Design &amp; Creative Consulting">', `<meta property="og:title" content="${label} | Glass Hour Productions">`, page)
       page = put(`<meta property="og:url" content="${site}">`, `<meta property="og:url" content="${site}${url}">`, page)
       page = put('</body>', `<script>if(!location.hash)document.getElementById('${id}').scrollIntoView()</script>\n</body>`, page)
       writeFileSync(`dist/${url}.html`, page); names.push(url)

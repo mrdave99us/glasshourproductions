@@ -14,7 +14,7 @@ const mark = () => {
 const ask = () => { if (!queued) { queued = true; requestAnimationFrame(mark) } }
 // The address names the section you are in (/web-design). It is written only once the page has come to rest.
 const all = [...document.querySelectorAll('.nav a[data-to]')], front = document.querySelector('.mark'), path = a => new URL(a.href).pathname, at = () => all.find(a => path(a) === location.pathname.replace(/\/$/, '')), name = 'Glass Hour Productions'
-const title = a => { document.title = a && a !== front ? a.textContent + ' | ' + name : name }
+const title = a => { document.title = a && a !== front ? a.textContent + ' | ' + name : name + ' | Web Design & Creative Consulting' }
 let rest = 0
 const settle = () => {
   const top = a => document.getElementById(a.dataset.to).getBoundingClientRect().top, i = current(all.map(top), innerHeight * .4), a = i < 0 ? front : all[i]

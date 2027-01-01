@@ -3,3 +3,5 @@ Allow: /
 Disallow: /staging/
 Disallow: /staging-v2/
 Disallow: /v2/demo/
+
+Sitemap: https://glasshourproductions.com/sitemap.xml
