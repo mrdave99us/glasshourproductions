@@ -1,5 +1,6 @@
 @font-face{font-family:Outfit;src:url(a/outfit.woff2) format("woff2");font-weight:200 600;font-display:swap}
 *{box-sizing:border-box}
+html.telling{background:#07080a!important}.telling main>:not(.story),.telling main>:not(.story) *,.telling body>footer,.telling body>footer *{visibility:hidden!important}
 html{background:var(--page,#07080a);scrollbar-color:#777 var(--page,#07080a)}
 body{margin:0;color:var(--ink,#f3f4f6);font:400 clamp(17px,1.15vw,24px)/1.5 Outfit,Arial,sans-serif;-webkit-font-smoothing:antialiased;--pad:clamp(20px,5vw,170px)}
 h1,h2,h3,p,ul{margin:0;padding:0;font-weight:inherit}ul{list-style:none}a{color:inherit}i{font-style:normal}

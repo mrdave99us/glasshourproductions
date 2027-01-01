@@ -198,7 +198,7 @@ addEventListener('gh-top', () => { if (!still) { open = 0; at = 1 } })      // t
 // A flick on a touch screen can carry the page past everything in a second. The stage then stays in front until the story has been
 // told, and the page is set down at the name. A second flick hurries it. Links, keys and wheels go where they are told.
 let flick = false, held = false, finger = false, pace = PACE, moved = 0
-const over = () => scrollY > story.offsetHeight - H + 1, hold = on => { if (held !== on) stage.classList.toggle('held', held = on) }
+const over = () => scrollY > story.offsetHeight - H + 1, hold = on => { if (held !== on) { stage.classList.toggle('held', held = on); document.documentElement.classList.toggle('telling', on) } }
 const land = () => { scrollTo({ top: LAND * H, behavior: 'instant' }); hold(false); flick = false }
 addEventListener('touchstart', () => { finger = true; if (held && at > 6.9 && over()) land(); if (!over() || held) { pace = held ? HURRY : PACE; flick = true } }, { passive: true })
 for (const k of ['touchend', 'touchcancel']) addEventListener(k, e => { finger = e.touches.length > 0 }, { passive: true })
