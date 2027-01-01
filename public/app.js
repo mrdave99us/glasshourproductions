@@ -1,7 +1,7 @@
-import { clamp, span, SCREENS, storyAt, openingAt, DRIFT, TURN, WORDS, wordAt, lineAt, OPEN, ART, LEAF, STACK, stacked, heroOut, settle, letterAt, PACE, HURRY, LAND, follow, restAt } from './story.js?v=27'
+import { clamp, span, SCREENS, storyAt, openingAt, DRIFT, TURN, WORDS, wordAt, lineAt, OPEN, ART, LEAF, STACK, stacked, heroOut, settle, letterAt, PACE, HURRY, STOPS, LAST, follow, swipeAt, stepTo } from './story.js?v=28'
 import { IDEAS, DOORS } from './sketches.js?v=23'
 import { FORMULAS, COLUMNS, DIAGRAMS, formula } from './formulas.js?v=23'
-import { space, ROW } from './space.js?v=27'
+import { space, ROW } from './space.js?v=28'
 
 const $ = q => document.querySelector(q), cv = $('#c'), ctx = cv.getContext('2d'), sky = $('#space'), story = $('#story'), h1 = $('h1'), stage = story.querySelector('.stage')
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -196,22 +196,33 @@ let open = still ? DRIFT + TURN : 0, at = 1, last = performance.now(), forced = 
 await document.fonts?.ready; size(); addEventListener('resize', size)
 addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mouse.tx = e.clientX / W - .5; mouse.ty = e.clientY / H - .5 })
 addEventListener('gh-top', () => { if (!still) { open = 0; at = 1 } })      // the logo and Back to top start the opening over
-// A flick on a touch screen can carry the page past everything in a second. The stage then stays in front until the story has been
-// told, and the page is set down at the name. A second flick hurries it. Links, keys and wheels go where they are told.
-// When the finger has let go and the page has stopped, the step under way is finished; the next swipe carries on from there.
-let touch = false, dir = 1, turn = 0, rest = null
-let flick = false, held = false, finger = false, pace = PACE, moved = 0
+// Touch: one swipe, one step. The page may glide on as far as it likes; the stage stays in front, and once the glide is over the page is
+// set down where the step it reached belongs (nothing moves on the screen: the stage is pinned). From the last step a swipe leaves for the
+// next section, and a swipe back up from there arrives at the last step. Links, keys and wheels go where they are told.
+let touch = false, swiping = false, outside = false, finger = false, held = false, step = 1, from = 0, anchor = 0, moved = 0
 const over = () => scrollY > story.offsetHeight - deep + 1, hold = on => { if (held !== on) { stage.classList.toggle('held', held = on); document.documentElement.classList.toggle('telling', on) } }
-const land = () => { scrollTo({ top: LAND * H, behavior: 'instant' }); hold(false); flick = false }
-addEventListener('touchstart', () => { finger = touch = true; if (held && at > 6.9 && over()) land(); if (!over() || held) { pace = held ? HURRY : PACE; flick = true } }, { passive: true })
-for (const k of ['touchend', 'touchcancel']) addEventListener(k, e => { finger = e.touches.length > 0 }, { passive: true })
-addEventListener('scroll', () => { moved = performance.now(); const y = scrollY; if ((y - turn) * dir > 0) turn = y; else if ((turn - y) * dir > 14) { dir = -dir; turn = y; rest = null } }, { passive: true })
-for (const k of ['wheel', 'keydown', 'click']) addEventListener(k, e => { if (k !== 'click' || e.target.closest('a')) { flick = touch = false; rest = null; hold(false) } }, { passive: true, capture: true })
+function commit() {
+  if (!swiping) return
+  swiping = false; const was = step, by = scrollY - from; if (!outside) step = stepTo(was, by)
+  const go = STOPS[step - 1] * H; if (outside ? scrollY < go : !(was === LAST && step === LAST)) scrollTo({ top: go, behavior: 'instant' })
+  hold(false); anchor = scrollY
+}
+addEventListener('touchstart', e => {
+  finger = true; if (e.touches.length > 1) return
+  commit(); outside = over()
+  if (outside) { step = LAST; at = LAST } else if (!touch) step = Math.round(storyAt(scrollY / H))
+  touch = swiping = true; from = scrollY; moved = performance.now()
+}, { passive: true })
+for (const k of ['touchend', 'touchcancel']) addEventListener(k, e => { finger = e.touches.length > 0; moved = performance.now() }, { passive: true })
+addEventListener('scroll', () => { moved = performance.now(); if (touch && !swiping && Math.abs(scrollY - anchor) > H * .5) touch = false }, { passive: true })      // moved by something else, such as the browser's own back to top button
+for (const k of ['wheel', 'keydown', 'click']) addEventListener(k, e => { if (k !== 'click' || e.target.closest('a')) { touch = swiping = false; hold(false) } }, { passive: true, capture: true })
+addEventListener('resize', () => { if (touch && !swiping && !over()) { scrollTo({ top: STOPS[step - 1] * H, behavior: 'instant' }); anchor = scrollY } })
 function tick(now) {
   requestAnimationFrame(tick)
   const dt = clamp((now - last) / 1000, 0, .05); last = now
-  const v = scrollY / H, to = storyAt(v), early = openingAt(open) < 1
-  if (flick && !still && (to - at > .3 || early && v > .3)) hold(true)
+  const v = scrollY / H, to = !touch ? storyAt(v) : swiping && !outside ? swipeAt(step, (scrollY - from) / H) : step, early = openingAt(open) < 1
+  if (swiping && !finger && now - moved > 110) commit()
+  if (swiping && !outside && step < LAST && scrollY > story.offsetHeight - deep - H * .6) hold(true)
   const past = !held && scrollY > story.offsetHeight - 90
   if (past !== wasPast) document.body.classList.toggle('past', wasPast = past)
   if (!held && scrollY > story.offsetHeight + 10) {
@@ -219,13 +230,9 @@ function tick(now) {
     return
   }
   host(stage)
-  if (early) open += dt * (v > .05 ? flick ? 6 : 4 : 1)
-  if (still) at = to; else if (!(flick && early)) {
-    const idle = touch && !finger && now - moved > 110; if (idle) rest = restAt(to, dir)
-    const goal = rest === null ? to : idle ? rest : dir > 0 ? Math.max(to, rest) : Math.min(to, rest)
-    at = follow(at, goal, dt, flick || goal > to ? pace : 1e9, goal < to - .1 ? PACE : 1e9); if (Math.abs(at - goal) < .0006) at = goal
-  }
-  if (held && !early && to - at < .03) { if (!over()) hold(false); else if (!finger && now - moved > 140) land() }
+  if (early) open += dt * (v > .05 ? touch ? 6 : 4 : 1)
+  if (still) at = to; else if (!(touch && early)) at = follow(at, to, dt, !touch ? 1e9 : Math.abs(to - at) > 1.2 ? HURRY : PACE)
+  if (Math.abs(at - to) < .0006) at = to
   mouse.px += (mouse.tx - mouse.px) * .04; mouse.py += (mouse.ty - mouse.py) * .04
   s = forced ?? (openingAt(open) < 1 ? openingAt(open) : at)
   draw(s, still ? 0 : now / 1000, still ? 0 : dt)

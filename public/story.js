@@ -13,11 +13,12 @@ export function storyAt(v) {
   for (let i = 1; i < KEYS.length; i++) if (v <= KEYS[i][0]) { const [a, p] = KEYS[i - 1], [b, q] = KEYS[i]; return p + (q - p) * (v - a) / (b - a) }
   return KEYS.at(-1)[1]
 }
-// After a flick of the finger the story runs on at its own pace (steps a second) instead of jumping to where the page has landed.
-export const PACE = 1.9, HURRY = 3.1, LAND = 4.75
-export const follow = (at, to, dt, pace = 1e9, back = 1e9) => { const d = (to - at) * (1 - Math.exp(-dt * 10)); return at + (d > 0 ? Math.min(d, pace * dt) : Math.max(d, -back * Math.max(0, dt))) }
-// A finger that stops half way through a step: the step it was going to, so the page never rests on half a picture.
-export const restAt = (s, dir) => dir > 0 ? Math.ceil(s - .04) : Math.floor(s + .04)
+// On a touch screen one swipe is one step, however far it glides. STOPS: where the page stands at each step, in screens.
+export const PACE = 1.9, HURRY = 3.4, STOPS = [0, .65, 1.3, 1.95, 2.67, 3.72, 4.75], LAST = STOPS.length, SWIPE = .42, NUDGE = 18
+export const follow = (at, to, dt, pace = 1e9) => { const d = (to - at) * (1 - Math.exp(-dt * 10)), m = pace * Math.max(0, dt); return at + clamp(d, -m, m) }
+// while the finger and the glide move the page: by how much of a screen it has moved since the finger came down
+export const swipeAt = (from, by) => clamp(from + clamp(by / SWIPE, -1, 1), 1, LAST)
+export const stepTo = (from, px) => Math.abs(px) < NUDGE ? from : clamp(from + Math.sign(px), 1, LAST)
 // The opening plays by itself: a flight through the ideas, then they turn and become the two drawings.
 export const DRIFT = 4.2, TURN = 4.4
 export const openingAt = sec => clamp((sec - DRIFT) / TURN)
