@@ -1,11 +1,11 @@
-import { clamp, span, SCREENS, storyAt, openingAt, DRIFT, TURN, WORDS, wordAt, lineAt, OPEN, ART, LEAF, STACK, stacked, heroOut, settle, letterAt, PACE, HURRY, LAND, follow } from './story.js?v=26'
+import { clamp, span, SCREENS, storyAt, openingAt, DRIFT, TURN, WORDS, wordAt, lineAt, OPEN, ART, LEAF, STACK, stacked, heroOut, settle, letterAt, PACE, HURRY, LAND, follow, restAt } from './story.js?v=27'
 import { IDEAS, DOORS } from './sketches.js?v=23'
 import { FORMULAS, COLUMNS, DIAGRAMS, formula } from './formulas.js?v=23'
-import { space, ROW } from './space.js?v=26'
+import { space, ROW } from './space.js?v=27'
 
-const $ = q => document.querySelector(q), cv = $('#c'), ctx = cv.getContext('2d'), sky = $('#space'), story = $('#story'), h1 = $('h1')
+const $ = q => document.querySelector(q), cv = $('#c'), ctx = cv.getContext('2d'), sky = $('#space'), story = $('#story'), h1 = $('h1'), stage = story.querySelector('.stage')
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-story.style.height = `${(SCREENS + 1) * 100}svh`
+story.style.height = `calc(${SCREENS}*var(--sv) + var(--sv) + var(--slack))`
 const img = (src, left = 3) => { const i = new Image; i.src = 'a/' + src; return i.decode().then(() => i, () => left ? new Promise(go => setTimeout(go, 1200)).then(() => img(src, left - 1)) : null) }      // a picture that fails to arrive is asked for again, then left out; a broken one would stop the drawing
 const rnd = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x) }
 
@@ -44,6 +44,7 @@ const MMD = sk(DOORS, 'trio ajar key hole keyM scroll holes stairs ship page3 wh
 
 const upright = matchMedia(STACK), halves = [...document.querySelectorAll('.half')]
 const nameBox = $('.name h2'), big = nameBox.querySelector('.big'), letters = [...nameBox.querySelectorAll('i')]
+let deep = 0      // H is the window with the phone's toolbar showing: everything is laid out in it. deep is the window without it: the picture runs down to there
 let head, snug, L, W, H, D, tall, px, M, fit = {}, cl, cr
 // hangs the drawings in space, then writes everything the graphics card needs
 function build() {
@@ -88,9 +89,9 @@ function build() {
   gl?.load({ N: total, carry, A, G: new Float32Array(Gs.flat()), S: [layer([d, ['mark', fit.mark, N, tall ? .36 : .62]]), layer([d, ['stacked', fit.stacked, N, tall ? .36 : .62]]), layer([d, ['line', fit.line, N, tall ? .36 : .62]]), layer([d, ['mark', fit.mark2, third, .8], ['stacked', fit.stacked2, third, .8], ['line', fit.line2, N - 2 * third, .8]])] })
 }
 function size() {
-  const r = cv.getBoundingClientRect(); if (r.width === W && Math.abs(r.height - H) < 2 && tall === upright.matches) return
-  W = r.width; H = r.height; tall = upright.matches; D = Math.max(H, W * .62) * 1.05; px = Math.min(devicePixelRatio || 1, 2, Math.sqrt(5.2e6 / (W * H)))
-  for (const e of [cv, sky]) { e.width = Math.round(W * px); e.height = Math.round(H * px) } ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0)
+  const r = stage.getBoundingClientRect(), h = (story.getBoundingClientRect().height - r.height) / SCREENS; if (r.width === W && Math.abs(h - H) < 2 && Math.abs(r.height - deep) < 2 && tall === upright.matches) return
+  W = r.width; H = h; deep = r.height; tall = upright.matches; D = Math.max(H, W * .62) * 1.05; px = Math.min(devicePixelRatio || 1, 2, Math.sqrt(5.2e6 / (W * H)))
+  for (const e of [cv, sky]) { e.width = Math.round(W * px); e.height = Math.round((e === cv ? deep : H) * px) } ctx.setTransform(cv.width / W, 0, 0, cv.height / deep, 0, 0)
   const at = (k, cx, cy, w, n = k) => { fit[n] = { x: cx - w / 2, y: cy - w * ratio[k] / 2, w, h: w * ratio[k], cx, cy } }
   // the name: as big as the width and the height allow, measured from its own letters
   { const pad = parseFloat(getComputedStyle($('.world')).left), wide = Math.min(W - pad * 2, tall ? H * .85 : H * 1.7), sum = q => [...nameBox.querySelectorAll(q)].reduce((a, e) => a + e.getBoundingClientRect().width, 0); for (const e of letters) e.style.transform = 'none'
@@ -136,7 +137,7 @@ const GLOW = ['255,170,50', '214,90,235', '90,235,110']
 function doors(s) {
   if (s < 1.2 || part.length < 3) return
   const m = LEAF[1], z0 = M.w / ART[0], fx = M.x + (m[0] + m[2]) / 2 * z0, fy = M.y + (m[1] + m[3]) / 2 * z0
-  const e = span(s, 5.08, 5.9), top = Math.max(W / ((m[2] - m[0]) * z0), H / ((m[3] - m[1]) * z0)) * 1.12, z = Math.exp(Math.log(top) * e)
+  const e = span(s, 5.08, 5.9), top = Math.max(W / ((m[2] - m[0]) * z0), (2 * deep - H) / ((m[3] - m[1]) * z0)) * 1.12, z = Math.exp(Math.log(top) * e)
   const px = fx + (W / 2 - fx) * e, py = fy + (H / 2 - fy) * e, X = u => px + (M.x + u * z0 - fx) * z, Y = v => py + (M.y + v * z0 - fy) * z
   if (e < .999) {
     ctx.globalCompositeOperation = 'lighter'
@@ -145,7 +146,7 @@ function doors(s) {
   }
   LEAF.forEach(([x0, y0, x1, y1, right], i) => {
     const o = span(s, ...OPEN[i]); if (o <= 0) return
-    const x = X(x0), y = Y(y0), w = X(x1) - x, h = Y(y1) - y, l = Math.max(0, x), t = Math.max(0, y), r = Math.min(W, x + w), b = Math.min(H, y + h)
+    const x = X(x0), y = Y(y0), w = X(x1) - x, h = Y(y1) - y, l = Math.max(0, x), t = Math.max(0, y), r = Math.min(W, x + w), b = Math.min(deep, y + h)
     if (r <= l || b <= t) return
     const world = pic['w' + (i + 1)]
     if (world) { ctx.save(); ctx.beginPath(); ctx.rect(l, t, r - l, b - t); ctx.clip(); if (i === 1) cover(world, l, t, r - l, b - t, 1.12 - .12 * e + .07 * span(s, 6, 7)); else cover(world, x, y, w, h); ctx.restore() }
@@ -160,7 +161,7 @@ function doors(s) {
       ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - w * 2, y + h - w * 2.2, w * 5, w * 4.4); ctx.globalCompositeOperation = 'source-over'
     }
   })
-  const d = span(s, 5.75, 6); if (d) { const g = ctx.createLinearGradient(0, H * .4, 0, H); g.addColorStop(0, 'rgba(7,8,10,0)'); g.addColorStop(1, `rgba(7,8,10,${.8 * d})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H) }
+  const d = span(s, 5.75, 6); if (d) { const g = ctx.createLinearGradient(0, H * .4, 0, deep); g.addColorStop(0, 'rgba(7,8,10,0)'); g.addColorStop(1, `rgba(7,8,10,${.8 * d})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, deep) }
 }
 
 const says = [...document.querySelectorAll('.say')], lines = [...document.querySelectorAll('.half')].map(h => [...h.querySelectorAll('p')])
@@ -174,14 +175,14 @@ function draw(s, t, dt) {
   gl?.draw({ W, H, D, px, t, a, b, f: s < 1 ? f : s < 2 ? 1 : g, move: s < 1 ? 0 : 1, fly, cl: [cl[0], cl[1] + dl, cl[2], cl[3]], cr: [cr[0], cr[1] + dr, cr[2], cr[3]], drop: [dl, dr], box: snug ? 1 : 0, cam: [mouse.px * W * .16 + Math.sin(t * .11) * W * .02, mouse.py * H * .14 + Math.cos(t * .13) * H * .02], W1: Math.max(.95, Math.min(W * 1.15, H * 1.7) / 1150),
     eye: snug ? [0, (y1 - H / 2) * up, (head.w / 2 + 26) / .8 * z, (head.h / 2 + 22) / .8 * z] : [0, (y1 - H / 2) * up, W * .36 * (1 - .1 * up), H * .25 * (1 - .4 * up)], calm: span(s, .55, 1), hush: 1 - span(s, 1.1, 1.5), amb: (1 - .3 * span(s, .1, .9) - .1 * span(s, 1.2, 1.9)) * (1 - span(s, 5.2, 5.7)),
     ink: [1 - span(s, 1.3, 1.95), (1 - Math.max(d2, d3, d4, d5) * .96) * (1 - span(s, 5.02, 5.15))] })
-  ctx.clearRect(0, 0, W, H); solid('mark', d2); solid('stacked', d3); solid('line', d4); solid('mark', d5, 'mark2'); solid('stacked', d5, 'stacked2'); solid('line', d5, 'line2'); ctx.save(); ctx.translate(0, dl); doors(s); ctx.restore()
+  ctx.clearRect(0, 0, W, deep); solid('mark', d2); solid('stacked', d3); solid('line', d4); solid('mark', d5, 'mark2'); solid('stacked', d5, 'stacked2'); solid('line', d5, 'line2'); ctx.save(); ctx.translate(0, dl); doors(s); ctx.restore()
   for (const el of says) { const o = wordAt(el.dataset.w, s) * (tall && el.dataset.w === 'hero' ? heroOut(s) : 1); el.style.opacity = o.toFixed(3); el.style.visibility = o < .01 ? 'hidden' : 'visible' }
   if (s > 6.3) letters.forEach((e, i) => { const o = letterAt(s, i, letters.length); e.style.opacity = o.toFixed(3); e.style.transform = `translateY(${((1 - o) * .3).toFixed(3)}em)` })
   const n = lineAt(s); for (const l of lines) l.forEach((p, i) => p.classList.toggle('on', i === n))
 }
 
 // the very bottom: the same field of formulas, moved down there once the opening is out of sight, with a clearing around the last words
-const endsky = $('#endsky'), last_ = $('.last'), stage = story.querySelector('.stage'); let low = false
+const endsky = $('#endsky'), last_ = $('.last'); let low = false
 new IntersectionObserver(([e]) => { low = e.isIntersecting }).observe(endsky)
 const host = to => { if (sky.parentNode !== to) to.prepend(sky) }
 function drawEnd(t, dt) {
@@ -197,13 +198,15 @@ addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mo
 addEventListener('gh-top', () => { if (!still) { open = 0; at = 1 } })      // the logo and Back to top start the opening over
 // A flick on a touch screen can carry the page past everything in a second. The stage then stays in front until the story has been
 // told, and the page is set down at the name. A second flick hurries it. Links, keys and wheels go where they are told.
+// When the finger has let go and the page has stopped, the step under way is finished; the next swipe carries on from there.
+let touch = false, dir = 1, turn = 0, rest = null
 let flick = false, held = false, finger = false, pace = PACE, moved = 0
-const over = () => scrollY > story.offsetHeight - H + 1, hold = on => { if (held !== on) { stage.classList.toggle('held', held = on); document.documentElement.classList.toggle('telling', on) } }
+const over = () => scrollY > story.offsetHeight - deep + 1, hold = on => { if (held !== on) { stage.classList.toggle('held', held = on); document.documentElement.classList.toggle('telling', on) } }
 const land = () => { scrollTo({ top: LAND * H, behavior: 'instant' }); hold(false); flick = false }
-addEventListener('touchstart', () => { finger = true; if (held && at > 6.9 && over()) land(); if (!over() || held) { pace = held ? HURRY : PACE; flick = true } }, { passive: true })
+addEventListener('touchstart', () => { finger = touch = true; if (held && at > 6.9 && over()) land(); if (!over() || held) { pace = held ? HURRY : PACE; flick = true } }, { passive: true })
 for (const k of ['touchend', 'touchcancel']) addEventListener(k, e => { finger = e.touches.length > 0 }, { passive: true })
-addEventListener('scroll', () => { moved = performance.now() }, { passive: true })
-for (const k of ['wheel', 'keydown', 'click']) addEventListener(k, e => { if (k !== 'click' || e.target.closest('a')) { flick = false; hold(false) } }, { passive: true, capture: true })
+addEventListener('scroll', () => { moved = performance.now(); const y = scrollY; if ((y - turn) * dir > 0) turn = y; else if ((turn - y) * dir > 14) { dir = -dir; turn = y; rest = null } }, { passive: true })
+for (const k of ['wheel', 'keydown', 'click']) addEventListener(k, e => { if (k !== 'click' || e.target.closest('a')) { flick = touch = false; rest = null; hold(false) } }, { passive: true, capture: true })
 function tick(now) {
   requestAnimationFrame(tick)
   const dt = clamp((now - last) / 1000, 0, .05); last = now
@@ -217,8 +220,11 @@ function tick(now) {
   }
   host(stage)
   if (early) open += dt * (v > .05 ? flick ? 6 : 4 : 1)
-  if (still) at = to; else if (!(flick && early)) at = follow(at, to, dt, flick ? pace : 1e9)
-  if (Math.abs(at - to) < .0006) at = to
+  if (still) at = to; else if (!(flick && early)) {
+    const idle = touch && !finger && now - moved > 110; if (idle) rest = restAt(to, dir)
+    const goal = rest === null ? to : idle ? rest : dir > 0 ? Math.max(to, rest) : Math.min(to, rest)
+    at = follow(at, goal, dt, flick || goal > to ? pace : 1e9, goal < to - .1 ? PACE : 1e9); if (Math.abs(at - goal) < .0006) at = goal
+  }
   if (held && !early && to - at < .03) { if (!over()) hold(false); else if (!finger && now - moved > 140) land() }
   mouse.px += (mouse.tx - mouse.px) * .04; mouse.py += (mouse.ty - mouse.py) * .04
   s = forced ?? (openingAt(open) < 1 ? openingAt(open) : at)

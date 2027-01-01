@@ -15,7 +15,9 @@ export function storyAt(v) {
 }
 // After a flick of the finger the story runs on at its own pace (steps a second) instead of jumping to where the page has landed.
 export const PACE = 1.9, HURRY = 3.1, LAND = 4.75
-export const follow = (at, to, dt, pace = 1e9) => { const d = (to - at) * (1 - Math.exp(-dt * 10)); return at + (d > 0 ? Math.min(d, pace * dt) : d) }
+export const follow = (at, to, dt, pace = 1e9, back = 1e9) => { const d = (to - at) * (1 - Math.exp(-dt * 10)); return at + (d > 0 ? Math.min(d, pace * dt) : Math.max(d, -back * Math.max(0, dt))) }
+// A finger that stops half way through a step: the step it was going to, so the page never rests on half a picture.
+export const restAt = (s, dir) => dir > 0 ? Math.ceil(s - .04) : Math.floor(s + .04)
 // The opening plays by itself: a flight through the ideas, then they turn and become the two drawings.
 export const DRIFT = 4.2, TURN = 4.4
 export const openingAt = sec => clamp((sec - DRIFT) / TURN)
