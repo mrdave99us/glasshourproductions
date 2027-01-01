@@ -6,7 +6,7 @@ import { space, ROW } from './space.js?v=25'
 const $ = q => document.querySelector(q), cv = $('#c'), ctx = cv.getContext('2d'), sky = $('#space'), story = $('#story'), h1 = $('h1')
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 story.style.height = `${(SCREENS + 1) * 100}svh`
-const img = src => { const i = new Image; i.src = 'a/' + src; return i.decode().then(() => i, () => i) }
+const img = (src, left = 3) => { const i = new Image; i.src = 'a/' + src; return i.decode().then(() => i, () => left ? new Promise(go => setTimeout(go, 1200)).then(() => img(src, left - 1)) : null) }      // a picture that fails to arrive is asked for again, then left out; a broken one would stop the drawing
 const rnd = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x) }
 
 const [meta, bin] = await Promise.all([fetch('a/meta.json?v=23').then(r => r.json()), fetch('a/strokes.bin?v=23').then(r => r.arrayBuffer())])
@@ -14,7 +14,7 @@ const { N, K, targets, ratio, font } = meta, ST = N * K * 2, C = K + 1
 const raw = {}, col = {}
 targets.forEach((k, i) => { raw[k] = new Int16Array(bin, i * ST * 2, ST); col[k] = new Uint8Array(bin, targets.length * ST * 2 + i * N * 3, N * 3) })
 const pic = {}
-const pics0 = Object.entries({ mark: 'mark.svg', stacked: 'stacked.svg', line: 'line.svg', emblem: 'emblem.webp', doors: 'doors.jpg', w1: 'w1.jpg', w2: 'w2.jpg', w3: 'w3.jpg' }).map(([k, f]) => img(f).then(i => { pic[k] = i; if (k === 'doors') split(i) }))
+const pics0 = Object.entries({ mark: 'mark.svg', stacked: 'stacked.svg', line: 'line.svg', emblem: 'emblem.webp', doors: 'doors.jpg', w1: 'w1.jpg', w2: 'w2.jpg', w3: 'w3.jpg' }).map(([k, f]) => img(f).then(i => { pic[k] = i; if (i && k === 'doors') split(i) }))
 const gl = space(sky, K)
 
 // ---- a drawing or a formula, cut into short pencil strokes and centred on its own middle, about 100 units tall for a drawing
