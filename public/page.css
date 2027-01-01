@@ -19,7 +19,7 @@ h1,h2{text-wrap:balance;letter-spacing:-.02em}
 .nav a:hover::after,.nav a[aria-current]::after{transform:scaleX(1)}
 main{transition:opacity .18s}.hop main{opacity:0}
 .story{position:relative;color:#f3f4f6;background:#07080a}
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}.stage.held{position:fixed;background:#07080a;z-index:10;left:0;right:0;box-shadow:0 50vh 0 #07080a}
 #space{background:radial-gradient(ellipse 75% 60% at 50% 50%,#0a2226 0,#081318 45%,#07080a 100%)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .say{position:absolute;opacity:0;will-change:opacity,transform}

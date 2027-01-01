@@ -1,7 +1,7 @@
-import { clamp, span, SCREENS, storyAt, openingAt, DRIFT, TURN, WORDS, wordAt, lineAt, OPEN, ART, LEAF, STACK, stacked, heroOut, settle, letterAt } from './story.js?v=25'
+import { clamp, span, SCREENS, storyAt, openingAt, DRIFT, TURN, WORDS, wordAt, lineAt, OPEN, ART, LEAF, STACK, stacked, heroOut, settle, letterAt, PACE, HURRY, LAND, follow } from './story.js?v=26'
 import { IDEAS, DOORS } from './sketches.js?v=23'
 import { FORMULAS, COLUMNS, DIAGRAMS, formula } from './formulas.js?v=23'
-import { space, ROW } from './space.js?v=25'
+import { space, ROW } from './space.js?v=26'
 
 const $ = q => document.querySelector(q), cv = $('#c'), ctx = cv.getContext('2d'), sky = $('#space'), story = $('#story'), h1 = $('h1')
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -195,18 +195,31 @@ let open = still ? DRIFT + TURN : 0, at = 1, last = performance.now(), forced = 
 await document.fonts?.ready; size(); addEventListener('resize', size)
 addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mouse.tx = e.clientX / W - .5; mouse.ty = e.clientY / H - .5 })
 addEventListener('gh-top', () => { if (!still) { open = 0; at = 1 } })      // the logo and Back to top start the opening over
+// A flick on a touch screen can carry the page past everything in a second. The stage then stays in front until the story has been
+// told, and the page is set down at the name. A second flick hurries it. Links, keys and wheels go where they are told.
+let flick = false, held = false, finger = false, pace = PACE, moved = 0
+const over = () => scrollY > story.offsetHeight - H + 1, hold = on => { if (held !== on) stage.classList.toggle('held', held = on) }
+const land = () => { scrollTo({ top: LAND * H, behavior: 'instant' }); hold(false); flick = false }
+addEventListener('touchstart', () => { finger = true; if (held && at > 6.9 && over()) land(); if (!over() || held) { pace = held ? HURRY : PACE; flick = true } }, { passive: true })
+for (const k of ['touchend', 'touchcancel']) addEventListener(k, e => { finger = e.touches.length > 0 }, { passive: true })
+addEventListener('scroll', () => { moved = performance.now() }, { passive: true })
+for (const k of ['wheel', 'keydown', 'click']) addEventListener(k, e => { if (k !== 'click' || e.target.closest('a')) { flick = false; hold(false) } }, { passive: true, capture: true })
 function tick(now) {
   requestAnimationFrame(tick)
-  const dt = Math.min(.05, (now - last) / 1000); last = now
-  const v = scrollY / H, past = scrollY > story.offsetHeight - 90
+  const dt = clamp((now - last) / 1000, 0, .05); last = now
+  const v = scrollY / H, to = storyAt(v), early = openingAt(open) < 1
+  if (flick && !still && (to - at > .3 || early && v > .3)) hold(true)
+  const past = !held && scrollY > story.offsetHeight - 90
   if (past !== wasPast) document.body.classList.toggle('past', wasPast = past)
-  if (scrollY > story.offsetHeight + 10) {
+  if (!held && scrollY > story.offsetHeight + 10) {
     if (low) { mouse.px += (mouse.tx - mouse.px) * .04; mouse.py += (mouse.ty - mouse.py) * .04; drawEnd(still ? 0 : now / 1000, still ? 0 : dt) }
     return
   }
   host(stage)
-  if (openingAt(open) < 1) open += dt * (v > .05 ? 4 : 1)
-  at = still ? storyAt(v) : at + (storyAt(v) - at) * (1 - Math.exp(-dt * 10)); if (Math.abs(at - storyAt(v)) < .0006) at = storyAt(v)
+  if (early) open += dt * (v > .05 ? flick ? 6 : 4 : 1)
+  if (still) at = to; else if (!(flick && early)) at = follow(at, to, dt, flick ? pace : 1e9)
+  if (Math.abs(at - to) < .0006) at = to
+  if (held && !early && to - at < .03) { if (!over()) hold(false); else if (!finger && now - moved > 140) land() }
   mouse.px += (mouse.tx - mouse.px) * .04; mouse.py += (mouse.ty - mouse.py) * .04
   s = forced ?? (openingAt(open) < 1 ? openingAt(open) : at)
   draw(s, still ? 0 : now / 1000, still ? 0 : dt)

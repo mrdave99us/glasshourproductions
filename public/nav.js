@@ -16,6 +16,7 @@ const ask = () => { if (!queued) { queued = true; requestAnimationFrame(mark) } 
 const all = [...document.querySelectorAll('.nav a[data-to]')], front = document.querySelector('.mark'), path = a => new URL(a.href).pathname, at = () => all.find(a => path(a) === location.pathname.replace(/\/$/, ''))
 let rest = 0
 const settle = () => {
+  if (document.querySelector('.held')) return      // the opening is still being shown, wherever the page has got to
   const top = a => document.getElementById(a.dataset.to).getBoundingClientRect().top, i = current(all.map(top), innerHeight * .4), a = i < 0 ? front : all[i]
   if (path(a) !== location.pathname || location.hash) history.replaceState(history.state, '', a.href)
 }

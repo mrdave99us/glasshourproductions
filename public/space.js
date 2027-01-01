@@ -1,6 +1,6 @@
 // Every pencil stroke on the page, drawn on the graphics card. A stroke is K points; it lives in a drawing or formula
 // that hangs in deep space, and it may also have a place in the finished artwork. Strokes out of focus grow wide and soft.
-import { LAG } from './story.js?v=25'
+import { LAG } from './story.js?v=26'
 export const ROW = 4                                     // strokes per texture row, so phones with small limits cope
 export function space(cv, K) {
   const gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance' }); if (!gl) return null

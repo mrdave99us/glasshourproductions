@@ -13,6 +13,9 @@ export function storyAt(v) {
   for (let i = 1; i < KEYS.length; i++) if (v <= KEYS[i][0]) { const [a, p] = KEYS[i - 1], [b, q] = KEYS[i]; return p + (q - p) * (v - a) / (b - a) }
   return KEYS.at(-1)[1]
 }
+// After a flick of the finger the story runs on at its own pace (steps a second) instead of jumping to where the page has landed.
+export const PACE = 1.9, HURRY = 3.1, LAND = 4.75
+export const follow = (at, to, dt, pace = 1e9) => { const d = (to - at) * (1 - Math.exp(-dt * 10)); return at + (d > 0 ? Math.min(d, pace * dt) : d) }
 // The opening plays by itself: a flight through the ideas, then they turn and become the two drawings.
 export const DRIFT = 4.2, TURN = 4.4
 export const openingAt = sec => clamp((sec - DRIFT) / TURN)
